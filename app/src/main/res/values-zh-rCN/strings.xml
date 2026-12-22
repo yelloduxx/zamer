@@ -54,7 +54,9 @@
     <string name="sketch_photo_gallery">从相册选择</string>
     <string name="sketch_photo_failed">无法打开照片</string>
     <string name="sketch_no_camera">未找到相机应用</string>
-    <string name="sketch_export">导出为图片</string>
+    <string name="sketch_export">导出</string>
+    <string name="sketch_share_dxf">分享为 DXF（CAD）</string>
+    <string name="sketch_dxf_failed">无法导出 DXF 文件</string>
     <string name="sketch_save_gallery">保存到相册</string>
     <string name="sketch_saved">已保存到 Pictures/Zamer</string>
     <string name="sketch_save_failed">无法保存图片</string>

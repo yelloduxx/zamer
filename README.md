@@ -12,6 +12,7 @@ Zamer is an open-source Android app for the HOTO Smart Laser Measure QWCJY001 (J
 - Each mode keeps its own sides, even after the app restarts.
 - Completed results go to the history. Give a result a name, such as "Kitchen floor", and search the history by name.
 - Every raw reading goes to a log. Tap a recent reading to reuse it for a side.
+- Export a plan sketch as a DXF file in millimetres for FreeCAD and other CAD programs.
 - Metric or imperial units, 1 to 3 decimal places, light, dark or system theme, and Material You colours.
 
 ## Requirements

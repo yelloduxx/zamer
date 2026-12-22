@@ -54,7 +54,9 @@
     <string name="sketch_photo_gallery">Aus Galerie wählen</string>
     <string name="sketch_photo_failed">Foto konnte nicht geöffnet werden</string>
     <string name="sketch_no_camera">Keine Kamera-App gefunden</string>
-    <string name="sketch_export">Als Bild exportieren</string>
+    <string name="sketch_export">Exportieren</string>
+    <string name="sketch_share_dxf">Als DXF teilen (CAD)</string>
+    <string name="sketch_dxf_failed">DXF-Datei konnte nicht exportiert werden</string>
     <string name="sketch_save_gallery">In Galerie speichern</string>
     <string name="sketch_saved">In Pictures/Zamer gespeichert</string>
     <string name="sketch_save_failed">Bild konnte nicht gespeichert werden</string>

@@ -59,7 +59,9 @@
     <string name="sketch_photo_gallery">Выбрать из галереи</string>
     <string name="sketch_photo_failed">Не удалось открыть фото</string>
     <string name="sketch_no_camera">Нет приложения камеры</string>
-    <string name="sketch_export">Экспорт в картинку</string>
+    <string name="sketch_export">Экспорт</string>
+    <string name="sketch_share_dxf">Поделиться как DXF (CAD)</string>
+    <string name="sketch_dxf_failed">Не удалось экспортировать файл DXF</string>
     <string name="sketch_save_gallery">Сохранить в галерею</string>
     <string name="sketch_saved">Сохранено в Pictures/Zamer</string>
     <string name="sketch_save_failed">Не удалось сохранить картинку</string>

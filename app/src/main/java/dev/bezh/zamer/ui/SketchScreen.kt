@@ -108,6 +108,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.bezh.zamer.R
 import dev.bezh.zamer.data.imageName
 import dev.bezh.zamer.data.saveToGallery
+import dev.bezh.zamer.data.shareDxf
 import dev.bezh.zamer.data.shareImage
 import dev.bezh.zamer.domain.Background
 import dev.bezh.zamer.domain.Formatter
@@ -120,6 +121,7 @@ import dev.bezh.zamer.domain.SideRef
 import dev.bezh.zamer.domain.Sketch
 import dev.bezh.zamer.domain.SketchShape
 import dev.bezh.zamer.domain.Snap
+import dev.bezh.zamer.domain.toDxf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -181,6 +183,7 @@ fun SketchScreen(
     val snackbar = remember { SnackbarHostState() }
     val saved = stringResource(R.string.sketch_saved)
     val saveFailed = stringResource(R.string.sketch_save_failed)
+    val dxfFailed = stringResource(R.string.sketch_dxf_failed)
     // Its own measurer, so rendering off the main thread never shares the canvas's text cache.
     val exportMeasurer = rememberTextMeasurer(cacheSize = 0)
     val labelStyle = MaterialTheme.typography.labelLarge
@@ -225,6 +228,16 @@ fun SketchScreen(
                 }
             },
             onShare = { export { image, name -> if (!shareImage(context, image, name)) snackbar.showSnackbar(saveFailed) } },
+            onShareDxf = if (doc.background == Background.Plan) {
+                {
+                    scope.launch {
+                        val dxf = doc.toDxf()
+                        if (dxf == null || !shareDxf(context, dxf, imageName(doc.title(context)))) snackbar.showSnackbar(dxfFailed)
+                    }
+                }
+            } else {
+                null
+            },
             canExport = drawn && !exporting,
         ) {
             ConnectionPill(
@@ -400,6 +413,7 @@ internal fun SketchTopBar(
     onShare: () -> Unit,
     canExport: Boolean,
     renaming: Boolean = false,
+    onShareDxf: (() -> Unit)? = null,
     pill: @Composable () -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(renaming) }
@@ -430,14 +444,14 @@ internal fun SketchTopBar(
                     .clickable(onClickLabel = stringResource(R.string.action_rename)) { editing = true }
                     .padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
             )
-            ExportMenu(onSave, onShare, enabled = canExport)
+            ExportMenu(onSave, onShare, onShareDxf, enabled = canExport)
             pill()
         }
     }
 }
 
 @Composable
-private fun ExportMenu(onSave: () -> Unit, onShare: () -> Unit, enabled: Boolean) {
+private fun ExportMenu(onSave: () -> Unit, onShare: () -> Unit, onShareDxf: (() -> Unit)?, enabled: Boolean) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, enabled = enabled) {
@@ -460,6 +474,16 @@ private fun ExportMenu(onSave: () -> Unit, onShare: () -> Unit, enabled: Boolean
                     onShare()
                 },
             )
+            if (onShareDxf != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sketch_share_dxf)) },
+                    leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onShareDxf()
+                    },
+                )
+            }
         }
     }
 }

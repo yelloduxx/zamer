@@ -147,7 +147,7 @@ abstract class LabelFitTest(private val locale: String) {
 
     @Test
     fun sketchExportMenu() = renderMenu("sketch-export", R.string.sketch_export) {
-        SketchTopBar("Kitchen", "Kitchen", onRename = {}, onBack = {}, onSave = {}, onShare = {}, canExport = true) {}
+        SketchTopBar("Kitchen", "Kitchen", onRename = {}, onBack = {}, onSave = {}, onShare = {}, canExport = true, onShareDxf = {}) {}
     }
 
     @Test

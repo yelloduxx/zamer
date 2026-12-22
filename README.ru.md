@@ -17,7 +17,7 @@
 ## Требования
 
 - Android 12 или новее с Bluetooth LE.
-- Дальномер HOTO QWCJY001. Другие устройства HOTO и Xiaomi не проверялись.
+- Дальномер HOTO QWCJY001 или Xiaomi MJJGCJYD001QW. Другие устройства HOTO и Xiaomi не проверялись.
 
 ## Привязка
 

@@ -158,7 +158,7 @@ class RangefinderRepository(
                 for (frame in link.sessionFrames) {
                     when (val decrypted = keys.decrypt(frame)) {
                         is DeviceFrame.Report -> {
-                            current.ack(decrypted.header)
+                            if (decrypted.needsAck) current.ack(decrypted.header)
                             onReport(decrypted)
                         }
                         is DeviceFrame.MultiFrameReport -> current.ack(decrypted.header)

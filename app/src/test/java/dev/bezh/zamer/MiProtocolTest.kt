@@ -119,6 +119,16 @@ class MiProtocolTest {
     }
 
     @Test
+    fun parsesXiaomiMeasurements() {
+        val captured = mapOf("0403000404000cb1" to 3249L, "05030004040002b1" to 689L, "0603000404000331" to 817L, "1003000404000331" to 817L)
+        for ((hex, mm) in captured) {
+            val report = DeviceFrame.parse(hex.hexToBytes()) as DeviceFrame.Report
+            assertEquals(listOf(Attribute(4, 0, mm)), report.attributes)
+            assertFalse(report.needsAck)
+        }
+    }
+
+    @Test
     fun multiFrameReportIsAcknowledgedButNotParsed() {
         val frame = DeviceFrame.parse("02100580040005b7".hexToBytes())
         assertTrue(frame is DeviceFrame.MultiFrameReport)

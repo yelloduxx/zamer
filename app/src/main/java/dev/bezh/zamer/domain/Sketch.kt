@@ -151,7 +151,7 @@ data class Sketch(
         return Sketch(previous, target?.takeIf { previous.has(it) }, past.dropLast(1))
     }
 
-    fun clear() = Sketch()
+    fun clear() = changed(emptyList(), null)
 
     private fun changed(next: List<SketchShape>, target: SideRef?) =
         if (next == shapes) copy(target = target) else Sketch(next, target, (past + listOf(shapes)).takeLast(UNDO_DEPTH))

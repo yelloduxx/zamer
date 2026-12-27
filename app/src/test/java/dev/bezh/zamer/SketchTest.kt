@@ -10,6 +10,7 @@ import dev.bezh.zamer.domain.Rect
 import dev.bezh.zamer.domain.Segment
 import dev.bezh.zamer.domain.SideRef
 import dev.bezh.zamer.domain.Sketch
+import dev.bezh.zamer.domain.SketchShape
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -87,7 +88,10 @@ class SketchTest {
         assertEquals("the reading is undone with the length it gave", listOf(line), noRoom.undo().shapes)
         assertEquals(Sketch(), noRoom.undo().undo())
         assertEquals(Sketch(), Sketch().undo())
-        assertEquals(Sketch(), s.clear())
+        val cleared = s.clear()
+        assertEquals(emptyList<SketchShape>(), cleared.shapes)
+        assertEquals("clearing can be undone", s.shapes, cleared.undo().shapes)
+        assertEquals("and so can the steps before it", s.undo().shapes, cleared.undo().undo().shapes)
     }
 
     @Test

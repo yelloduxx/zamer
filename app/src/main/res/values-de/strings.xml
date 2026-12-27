@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Zamer</string>
     <string name="tab_measure">Messen</string>
     <string name="tab_history">Verlauf</string>
     <string name="tab_settings">Einstellungen</string>

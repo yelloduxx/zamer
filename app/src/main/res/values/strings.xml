@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Zamer</string>
+    <string name="app_name" translatable="false">Zamer</string>
 
     <string name="tab_measure">Measure</string>
     <string name="tab_history">History</string>

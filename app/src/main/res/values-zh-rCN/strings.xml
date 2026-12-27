@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Zamer</string>
     <string name="tab_measure">测量</string>
     <string name="tab_history">历史</string>
     <string name="tab_settings">设置</string>

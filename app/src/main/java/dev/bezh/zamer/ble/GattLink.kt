@@ -148,15 +148,21 @@ class GattLink(private val context: Context) : AuthLink {
         val g = gatt ?: throw IOException("Not connected")
         g.setCharacteristicNotification(c, true)
         val cccd = c.getDescriptor(Uuids.CCCD) ?: throw IOException("Notifications unsupported")
+        // The Xiaomi MJJGCJYD001QW indicates on FEA8 where the HOTO notifies.
+        val enable = if (c.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0) {
+            BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+        } else {
+            BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+        }
         val status = operation {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                g.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS
+                g.writeDescriptor(cccd, enable) == BluetoothStatusCodes.SUCCESS
             } else {
-                cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                cccd.value = enable
                 g.writeDescriptor(cccd)
             }
         }
-        if (status != BluetoothGatt.GATT_SUCCESS) throw IOException("Could not enable notifications ($status)")
+        if (status != BluetoothGatt.GATT_SUCCESS) throw IOException("Could not enable notifications on ${c.uuid.toString().substring(4, 8)} ($status)")
     }
 
     @Suppress("DEPRECATION")
@@ -164,16 +170,21 @@ class GattLink(private val context: Context) : AuthLink {
     private suspend fun write(c: BluetoothGattCharacteristic?, data: ByteArray) {
         val g = gatt ?: throw IOException("Not connected")
         c ?: throw IOException("Not connected")
+        val type = if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0) {
+            BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        } else {
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        }
         val status = operation {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                g.writeCharacteristic(c, data, BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) == BluetoothStatusCodes.SUCCESS
+                g.writeCharacteristic(c, data, type) == BluetoothStatusCodes.SUCCESS
             } else {
-                c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                c.writeType = type
                 c.value = data
                 g.writeCharacteristic(c)
             }
         }
-        if (status != BluetoothGatt.GATT_SUCCESS) throw IOException("Write failed ($status)")
+        if (status != BluetoothGatt.GATT_SUCCESS) throw IOException("Write to ${c.uuid.toString().substring(4, 8)} failed ($status)")
     }
 
     // A write without response still gets onCharacteristicWrite once the stack has queued it, and

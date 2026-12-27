@@ -17,7 +17,7 @@ Zamer is an open-source Android app for the HOTO Smart Laser Measure QWCJY001 (J
 ## Requirements
 
 - Android 12 or later with Bluetooth LE.
-- A HOTO QWCJY001 rangefinder. Other HOTO and Xiaomi devices are not tested.
+- A HOTO QWCJY001 or Xiaomi MJJGCJYD001QW rangefinder. Other HOTO and Xiaomi devices are not tested.
 
 ## Pairing
 

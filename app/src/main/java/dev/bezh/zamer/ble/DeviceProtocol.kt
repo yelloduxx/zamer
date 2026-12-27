@@ -34,7 +34,7 @@ value class MsgId(val value: Int) {
 }
 
 sealed interface DeviceFrame {
-    data class Report(val header: Header, val attributes: List<Attribute>) : DeviceFrame {
+    data class Report(val header: Header, val attributes: List<Attribute>, val needsAck: Boolean = true) : DeviceFrame {
         fun valueOf(type: Int, id: Int): Long? = attributes.firstOrNull { it.type == type && it.id == id }?.value
     }
 
@@ -45,9 +45,15 @@ sealed interface DeviceFrame {
     companion object {
         fun parse(p: ByteArray): DeviceFrame {
             val header = Header.of(p)
+            // Checked first: byte 0 is a plain counter here, so it can look like the HOTO's from-app bit.
+            if (header != null && isXiaomiReport(p)) return Report(header, attributes(p, 4), needsAck = false)
             if (header == null || p.size < 4 || header.fromApp || p[3].toInt() and 0xFF != METHOD_REPORT) return Other(p)
             return if (header.isSingleFrame) Report(header, attributes(p, 4)) else MultiFrameReport(header)
         }
+
+        /** Xiaomi MJJGCJYD001QW: `[counter] 03 00 [length] [type][id][value]`. */
+        private fun isXiaomiReport(p: ByteArray) =
+            p.size > 4 && p[1].toInt() == 3 && p[2].toInt() == 0 && (p[3].toInt() and 0xFF) == p.size - 4
 
         private fun attributes(p: ByteArray, start: Int): List<Attribute> {
             val out = mutableListOf<Attribute>()

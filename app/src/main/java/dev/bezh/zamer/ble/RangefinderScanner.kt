@@ -67,6 +67,7 @@ class RangefinderScanner(private val context: Context) {
 
     private companion object {
         const val NAME_PREFIX = "xiaojiang"
-        val KNOWN_PRODUCT_IDS = setOf(0x09E2)
+        // 0x09E2: HOTO QWCJY001. 0x0D1F: Xiaomi MJJGCJYD001QW, advertised as "xjiang.light.0003".
+        val KNOWN_PRODUCT_IDS = setOf(0x09E2, 0x0D1F)
     }
 }

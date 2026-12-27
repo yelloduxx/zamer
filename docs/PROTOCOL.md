@@ -111,9 +111,35 @@ Examples:
 
 ## Unknowns
 
+- How to change settings on the Xiaomi MJJGCJYD001QW is not known. See its section below.
 - The display's Bluetooth icon keeps blinking after a successful login. Zamer acknowledges every report; whether that stops the blinking is not confirmed.
 - No report split over several frames has been seen. Zamer acknowledges one but does not reassemble or read it.
 - Firmware update and other attributes are not documented here.
+
+## Xiaomi MJJGCJYD001QW
+
+The Xiaomi Smart Laser Measure MJJGCJYD001QW uses the same registration, login and encryption. Everything here was observed on one unit. These parts differ:
+
+| Item | Value |
+|---|---|
+| Local name | `xjiang.light.0003` |
+| Product ID | `0x0D1F` (3359) |
+| `FEA7` | write (with response) |
+| `FEA8` | indicate, read |
+
+`FEA8` has no notify property, so write `02 00` to its CCCD instead of `01 00`.
+
+The decrypted measurement has a different header:
+
+```
+[counter] 03 00 [length of the rest] [type][id][value]
+```
+
+The attribute has the same form as on the HOTO. For example, `04 03 00 04 04 00 0c b1` is a distance of 3249 mm. Zamer does not acknowledge these messages, and measurements keep arriving without it.
+
+Changing the unit in Zamer does not change the unit on the device's display. No settings report has been seen from the device either, so Zamer keeps the measuring reference switch disabled. Change the reference on the device itself.
+
+The device also sends unencrypted frames on `FEA8` between the subscription and the login. Zamer ignores them.
 
 ## Credits
 

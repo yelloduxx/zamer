@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 
 fun imageName(title: String) = "Zamer " + title.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").trim()
 
@@ -34,19 +35,25 @@ suspend fun saveToGallery(context: Context, bitmap: Bitmap, name: String): Boole
     }
 }
 
-suspend fun shareImage(context: Context, bitmap: Bitmap, name: String): Boolean {
+suspend fun shareImage(context: Context, bitmap: Bitmap, name: String): Boolean =
+    shareFile(context, "$name.png", "image/png") { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+suspend fun shareDxf(context: Context, dxf: ByteArray, name: String): Boolean =
+    shareFile(context, "$name.dxf", "application/dxf") { it.write(dxf) }
+
+private suspend fun shareFile(context: Context, fileName: String, mime: String, write: (OutputStream) -> Unit): Boolean {
     val file = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "exports").apply { deleteRecursively() }
         dir.mkdirs()
         try {
-            File(dir, "$name.png").also { f -> f.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            File(dir, fileName).also { f -> f.outputStream().use(write) }
         } catch (e: IOException) {
             null
         }
     } ?: return false
     val uri = context.shareable(file)
     val send = Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
+        type = mime
         putExtra(Intent.EXTRA_STREAM, uri)
         clipData = ClipData.newRawUri(null, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

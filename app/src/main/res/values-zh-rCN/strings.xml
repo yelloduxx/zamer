@@ -21,7 +21,8 @@
     <string name="height_guide">如何测量高度</string>
     <string name="height_floor_step">将测量基准设为后基准。沿地面瞄准墙脚，按下测量键。</string>
     <string name="height_top_step">保持测距仪后下角的位置不变，向上瞄准墙顶，再按一次测量键。</string>
-    <string name="height_click">按下</string>
+    <string name="height_accuracy_note">高度为估算值。受机身形状影响，倾斜测距仪时支点可能发生偏移，导致测量误差。</string>
+    <string name="height_click">咔哒</string>
     <string name="height_replay">重播</string>
     <string name="height_hide">不再显示</string>
     <string name="height_done">知道了</string>

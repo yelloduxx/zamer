@@ -21,6 +21,7 @@
     <string name="height_guide">Cómo medir la altura</string>
     <string name="height_floor_step">Elige el borde trasero como referencia. Apunta a la base de la pared desde el suelo y pulsa el botón.</string>
     <string name="height_top_step">Sin mover la esquina trasera, apunta al borde superior de la pared y vuelve a pulsar el botón.</string>
+    <string name="height_accuracy_note">La altura es aproximada. Según la forma del medidor, el punto de apoyo puede cambiar al inclinarlo.</string>
     <string name="height_click">Clic</string>
     <string name="height_replay">Repetir</string>
     <string name="height_hide">No volver a mostrar</string>

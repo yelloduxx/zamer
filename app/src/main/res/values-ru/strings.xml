@@ -24,6 +24,7 @@
     <string name="height_guide">Как измерить высоту</string>
     <string name="height_floor_step">Выберите отсчёт от задней грани. Направьте дальномер вдоль пола к стене и нажмите кнопку.</string>
     <string name="height_top_step">Не сдвигая задний угол, нацельтесь на верхний край стены и снова нажмите кнопку.</string>
+    <string name="height_accuracy_note">Результат приблизительный. При наклоне дальномера точка опоры может сместиться из-за формы корпуса.</string>
     <string name="height_click">Клик</string>
     <string name="height_replay">Повторить</string>
     <string name="height_hide">Больше не показывать</string>

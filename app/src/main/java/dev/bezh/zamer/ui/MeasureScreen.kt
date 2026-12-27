@@ -28,10 +28,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.Button
@@ -41,6 +41,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -196,18 +197,12 @@ private fun ModePage(
             putId = putId,
             formatter = formatter,
             onRename = onRename,
-            onOpenSketch = onOpenSketch.takeIf { mode == MeasureMode.AREA },
+            onOpenSketch = onOpenSketch,
+            onHeightGuide = onHeightGuide,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
         if (mode.sides.size > 1) {
             SlotRow(mode, draft, formatter, onSelectSlot)
-        }
-        if (mode == MeasureMode.HEIGHT) {
-            FilledTonalButton(onClick = onHeightGuide, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Icon(Icons.Rounded.Info, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                FitText(stringResource(R.string.height_guide), style = MaterialTheme.typography.labelLarge)
-            }
         }
     }
 }
@@ -260,7 +255,8 @@ private fun Readout(
     putId: Long?,
     formatter: Formatter,
     onRename: (Long, String) -> Unit,
-    onOpenSketch: (() -> Unit)?,
+    onOpenSketch: () -> Unit,
+    onHeightGuide: () -> Unit,
     modifier: Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -370,11 +366,16 @@ private fun Readout(
                     InlineName(saved, onRename)
                 }
             }
-            if (onOpenSketch != null) {
+            val corner = Modifier.align(Alignment.TopEnd).padding(16.dp)
+            if (mode == MeasureMode.HEIGHT) {
+                IconButton(onClick = onHeightGuide, modifier = corner) {
+                    Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.height_guide))
+                }
+            } else if (mode == MeasureMode.AREA) {
                 FilledTonalIconButton(
                     onClick = onOpenSketch,
                     shapes = IconButtonDefaults.shapes(),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
+                    modifier = corner,
                 ) {
                     Icon(Icons.Rounded.Draw, contentDescription = stringResource(R.string.sketch_title))
                 }

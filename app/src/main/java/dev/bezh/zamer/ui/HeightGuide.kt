@@ -99,6 +99,12 @@ internal fun HeightGuideDialog(hidden: Boolean, onDismiss: (hide: Boolean) -> Un
                     }
                     GuideStep(1, stringResource(R.string.height_floor_step), !lifting)
                     GuideStep(2, stringResource(R.string.height_top_step), lifting)
+                    Text(
+                        text = stringResource(R.string.height_accuracy_note),
+                        modifier = Modifier.padding(top = 16.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

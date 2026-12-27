@@ -1,5 +1,7 @@
 # Zamer
 
+[![下载 APK](https://img.shields.io/github/v/release/yelloduxx/zamer?style=for-the-badge&logo=android&logoColor=3DDC84&label=%E4%B8%8B%E8%BD%BD%20APK&labelColor=172B2A&color=14765A)](https://github.com/yelloduxx/zamer/releases/latest/download/zamer.apk) · [更新说明](https://github.com/yelloduxx/zamer/releases/latest)
+
 <table>
   <tr>
     <td><a href="README.md">English</a></td>

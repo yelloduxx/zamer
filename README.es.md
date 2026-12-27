@@ -20,11 +20,19 @@ Descarga el archivo `.apk` de la sección **Assets** de la [última versión](ht
 
 - Elige entre Longitud, Área, Volumen y Altura con los botones o desliza el dedo hacia la izquierda o la derecha.
 - Cada medición se asigna al siguiente lado. Toca un lado para volver a medirlo.
-- Para calcular la altura, toma dos medidas desde el mismo punto, una a ras del suelo y otra en diagonal hasta el objetivo.
 - Cada modo conserva las medidas de sus lados incluso al reiniciar la aplicación.
 - Los resultados se guardan en el historial. Puedes darles un nombre, como «Suelo de la cocina», y buscarlos por ese nombre.
 - El registro guarda todas las mediciones individuales. Toca una reciente para asignarla a un lado.
 - Elige metros o pies, de uno a tres decimales y el tema claro, oscuro o del sistema. También puedes usar los colores de Material You.
+
+## Cómo medir la altura de una pared
+
+Selecciona **Altura** para ver la guía animada. Si eliges **No volver a mostrar**, puedes abrirla de nuevo tocando **ⓘ** en la esquina superior derecha de la tarjeta de medición.
+
+1. Elige el borde trasero como referencia. Apoya el medidor en el suelo, apunta a ras del suelo a la base de la pared y pulsa el botón de medición.
+2. Sin mover la esquina trasera, inclina el medidor hacia arriba. Apunta al borde superior de la pared, justo encima del primer punto, y vuelve a pulsar el botón.
+
+La altura es aproximada. Según la forma del medidor, el punto de apoyo puede cambiar al inclinarlo.
 
 ## Croquis y exportación
 

@@ -20,11 +20,19 @@ Download the `.apk` file under **Assets** in the [latest release](https://github
 
 - Distance, area, volume and height modes. Switch modes with the buttons or by swiping left and right.
 - Each reading fills the next side. Tap a side to measure it again.
-- Height mode finds a vertical distance from two readings: one along the floor and one slanted to the target.
 - Each mode keeps its own sides, even after the app restarts.
 - Completed results go to the history. Give a result a name, such as "Kitchen floor", and search the history by name.
 - Every raw reading goes to a log. Tap a recent reading to reuse it for a side.
 - Metric or imperial units, 1 to 3 decimal places, light, dark or system theme, and Material You colours.
+
+## Measuring wall height
+
+Select **Height** to see the animated guide. If you choose **Don't show again**, tap **ⓘ** in the top right of the measurement card to reopen it.
+
+1. Set the reference to the back edge. Rest the rangefinder on the floor, aim along the floor at the base of the wall and press the measure button.
+2. Keep the back corner in place, tilt the rangefinder up and press again to measure to the top of the wall directly above the first point.
+
+The height is approximate. Depending on the shape of the rangefinder, its contact point with the floor can shift as you tilt it.
 
 ## Sketches and export
 

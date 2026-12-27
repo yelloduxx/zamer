@@ -20,11 +20,19 @@ Lade die `.apk`-Datei unter **Assets** in der [neuesten Version](https://github.
 
 - Wechsle mit den Schaltflächen oder durch Wischen nach links oder rechts zwischen Länge, Fläche, Volumen und Höhe.
 - Jeder Messwert wird der nächsten Seite zugewiesen. Tippe auf eine Seite, um sie erneut zu messen.
-- Für die Höhenberechnung misst du vom selben Punkt aus einmal am Boden entlang und einmal schräg zum Ziel.
 - Jeder Modus behält seine Seitenlängen auch nach einem Neustart der App.
 - Fertige Ergebnisse landen im Verlauf. Gib einem Ergebnis einen Namen wie „Küchenboden“, um es später über die Suche wiederzufinden.
 - Das Messprotokoll enthält alle Einzelmessungen. Tippe auf einen der letzten Messwerte, um ihn für eine Seite zu übernehmen.
 - Wähle Meter oder Fuß, eine bis drei Nachkommastellen und ein helles, dunkles oder vom System vorgegebenes Design. Auch die Farben von Material You sind verfügbar.
+
+## Wandhöhe messen
+
+Wähle **Höhe**, um die Animation anzusehen. Wenn du **Nicht mehr anzeigen** gewählt hast, kannst du die Anleitung über **ⓘ** oben rechts in der Messkarte erneut öffnen.
+
+1. Wähle die Hinterkante als Messbezug. Lege den Entfernungsmesser auf den Boden, ziele am Boden entlang auf den Fuß der Wand und drücke die Messtaste.
+2. Halte die hintere Ecke am selben Punkt. Neige das Gerät nach oben, ziele auf die Oberkante der Wand senkrecht über dem ersten Messpunkt und drücke erneut die Messtaste.
+
+Die Höhe ist ein Näherungswert. Je nach Gehäuseform kann sich der Auflagepunkt beim Neigen verschieben.
 
 ## Skizzen und Export
 

@@ -2,7 +2,11 @@
 
 [Русская версия](README.ru.md)
 
-Zamer is an open-source Android app for the HOTO Smart Laser Measure QWCJY001 (JY001). It pairs with the rangefinder over Bluetooth and receives every reading you take. It then works out area, volume and height from those readings. It does not need Mi Home, a Xiaomi account or an internet connection.
+Zamer is an open-source Android app for HOTO and Xiaomi laser rangefinders. It receives measurements over Bluetooth, calculates area, volume and height, and helps you draw floor plans. It works offline without Mi Home or a Xiaomi account.
+
+## Installation
+
+Download the `.apk` file under **Assets** in the [latest release](https://github.com/yelloduxx/zamer/releases/latest) and open it on your phone. To keep your measurements and sketches, install updates over the previous official release.
 
 ## Features
 
@@ -12,13 +16,21 @@ Zamer is an open-source Android app for the HOTO Smart Laser Measure QWCJY001 (J
 - Each mode keeps its own sides, even after the app restarts.
 - Completed results go to the history. Give a result a name, such as "Kitchen floor", and search the history by name.
 - Every raw reading goes to a log. Tap a recent reading to reuse it for a side.
-- Export a plan sketch as a DXF file in millimetres for FreeCAD and other CAD programs.
 - Metric or imperial units, 1 to 3 decimal places, light, dark or system theme, and Material You colours.
+
+## Sketches and export
+
+- Draw a plan on the grid or annotate a photo with measurements and notes. If you clear a sketch by accident, tap **Undo** to restore it. Earlier undo steps remain available.
+- Save a sketch to the gallery or share it as a PNG image.
+- To open a plan in FreeCAD or another CAD program, choose **Export → Share as DXF (CAD)**. The DXF R12 file uses millimetres at 1:1, with separate layers for dimensions and notes.
+- Check the `UNMEASURED` layer for lines without readings and `MISMATCH` for lines whose drawn length differs from the reading by more than 2 mm. DXF export is unavailable for photo sketches because photos have no fixed scale.
 
 ## Requirements
 
 - Android 12 or later with Bluetooth LE.
 - A HOTO QWCJY001 or Xiaomi MJJGCJYD001QW rangefinder. Other HOTO and Xiaomi devices are not tested.
+
+**Xiaomi MJJGCJYD001QW** — change the reference edge on the rangefinder. Switching units in Zamer does not change the units on the Xiaomi display.
 
 ## Pairing
 
@@ -51,6 +63,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | `docs/PROTOCOL.md` | The rangefinder's Bluetooth protocol |
 
 The unit tests check the crypto against reference vectors and replay a recorded login and real measurements. The recorded pairing token in the tests is no longer valid on any device.
+
+## Acknowledgements
+
+Thanks to [@aManuel2500](https://github.com/aManuel2500) for Xiaomi rangefinder support, undo after clearing a sketch, DXF export, tests and documentation.
 
 ## Disclaimer
 

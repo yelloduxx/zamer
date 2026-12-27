@@ -19,7 +19,7 @@ enum class MeasureMode(vararg sides: Side) {
     val sides: List<Side> = sides.toList()
 }
 
-enum class UnitSystem { METRIC, IMPERIAL }
+enum class UnitSystem { METRIC, CENTIMETRES, IMPERIAL }
 
 @Serializable
 data class Reading(val mm: Int, val at: Long)
@@ -88,29 +88,45 @@ class Formatter(
     private val decimals: Int,
     private val locale: Locale = Locale.getDefault(),
 ) {
+    private data class Symbols(val metre: String, val centimetre: String, val foot: String)
+
+    private val symbols = when (locale.language) {
+        "ru" -> Symbols("м", "см", "фт")
+        "zh" -> Symbols("米", "厘米", "英尺")
+        else -> Symbols("m", "cm", "ft")
+    }
+    private val base = if (units == UnitSystem.IMPERIAL) symbols.foot else symbols.metre
+    private val square = if (locale.language == "zh") "平方$base" else "${base}²"
+    private val cubic = if (locale.language == "zh") "立方$base" else "${base}³"
     private val ftPerM = 3.280839895
 
     fun length(mm: Int): Quantity = lengthFromMetres(mm / 1000.0)
 
     fun parseLength(text: String): Int? {
         val number = text.trim().replace(',', '.').takeIf { Typed.matches(it) }?.toDouble() ?: return null
-        val mm = (number * if (units == UnitSystem.METRIC) 1000.0 else MM_PER_FT).roundToInt()
+        val mmPerUnit = when (units) {
+            UnitSystem.METRIC -> 1000.0
+            UnitSystem.CENTIMETRES -> 10.0
+            UnitSystem.IMPERIAL -> MM_PER_FT
+        }
+        val mm = (number * mmPerUnit).roundToInt()
         return mm.takeIf { it in 1..MAX_TYPED_MM }
     }
 
     fun lengthFromMetres(metres: Double): Quantity = when (units) {
-        UnitSystem.METRIC -> Quantity(fmt(metres, decimals), "m")
-        UnitSystem.IMPERIAL -> Quantity(fmt(metres * ftPerM, minOf(decimals, 2)), "ft")
+        UnitSystem.METRIC -> Quantity(fmt(metres, decimals), symbols.metre)
+        UnitSystem.CENTIMETRES -> Quantity(fmt(metres * 100, 1), symbols.centimetre)
+        UnitSystem.IMPERIAL -> Quantity(fmt(metres * ftPerM, minOf(decimals, 2)), symbols.foot)
     }
 
     fun area(squareMetres: Double): Quantity = when (units) {
-        UnitSystem.METRIC -> Quantity(fmt(squareMetres, 2), "m²")
-        UnitSystem.IMPERIAL -> Quantity(fmt(squareMetres * ftPerM * ftPerM, 2), "ft²")
+        UnitSystem.METRIC, UnitSystem.CENTIMETRES -> Quantity(fmt(squareMetres, 2), square)
+        UnitSystem.IMPERIAL -> Quantity(fmt(squareMetres * ftPerM * ftPerM, 2), square)
     }
 
     fun volume(cubicMetres: Double): Quantity = when (units) {
-        UnitSystem.METRIC -> Quantity(fmt(cubicMetres, 3), "m³")
-        UnitSystem.IMPERIAL -> Quantity(fmt(cubicMetres * ftPerM * ftPerM * ftPerM, 2), "ft³")
+        UnitSystem.METRIC, UnitSystem.CENTIMETRES -> Quantity(fmt(cubicMetres, 3), cubic)
+        UnitSystem.IMPERIAL -> Quantity(fmt(cubicMetres * ftPerM * ftPerM * ftPerM, 2), cubic)
     }
 
     fun primary(r: MeasureResult): Quantity = when (r) {

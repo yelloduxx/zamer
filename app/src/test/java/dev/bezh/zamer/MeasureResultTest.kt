@@ -1,5 +1,7 @@
 package dev.bezh.zamer
 
+import dev.bezh.zamer.ble.DeviceUnit
+import dev.bezh.zamer.ble.deviceUnit
 import dev.bezh.zamer.domain.Formatter
 import dev.bezh.zamer.domain.MeasureMode
 import dev.bezh.zamer.domain.MeasureResult
@@ -12,6 +14,39 @@ import java.util.Locale
 
 class MeasureResultTest {
     private val metric = Formatter(UnitSystem.METRIC, 3, Locale.US)
+
+    @Test
+    fun centimetresKeepMillimetrePrecisionAndMetricAreas() {
+        val fmt = Formatter(UnitSystem.CENTIMETRES, 3, Locale.US)
+        assertEquals(Quantity("159.2", "cm"), fmt.length(1592))
+        assertEquals(1592, fmt.parseLength("159,2"))
+        assertEquals(1, fmt.parseLength("0.1"))
+        assertEquals(1_000_000, fmt.parseLength("100000"))
+        assertNull(fmt.parseLength("100000.1"))
+        assertEquals(metric.area(1.5), fmt.area(1.5))
+        assertEquals(metric.volume(2.75), fmt.volume(2.75))
+        assertEquals(DeviceUnit.METRES, UnitSystem.CENTIMETRES.deviceUnit)
+    }
+
+    @Test
+    fun symbolsFollowTheChosenLanguage() {
+        val ru = Locale.forLanguageTag("ru-RU")
+        val cm = Formatter(UnitSystem.CENTIMETRES, 2, ru)
+        assertEquals(Quantity("94,5", "см"), cm.length(945))
+        assertEquals("м²", cm.area(1.0).unit)
+        assertEquals("м³", cm.volume(1.0).unit)
+        val feet = Formatter(UnitSystem.IMPERIAL, 2, ru)
+        assertEquals(Quantity("10,00", "фт"), feet.length(3048))
+        assertEquals("фт²", feet.area(1.0).unit)
+        assertEquals("фт³", feet.volume(1.0).unit)
+        assertEquals("厘米", Formatter(UnitSystem.CENTIMETRES, 2, Locale.CHINA).length(10).unit)
+        assertEquals("平方英尺", Formatter(UnitSystem.IMPERIAL, 2, Locale.CHINA).area(2.0).unit)
+        for (lang in listOf("en", "es", "de")) {
+            val locale = Locale.forLanguageTag(lang)
+            assertEquals("cm", Formatter(UnitSystem.CENTIMETRES, 2, locale).length(10).unit)
+            assertEquals("ft", Formatter(UnitSystem.IMPERIAL, 2, locale).length(10).unit)
+        }
+    }
 
     @Test
     fun heightIsTheMissingLegOfTheTriangle() {
@@ -72,7 +107,7 @@ class MeasureResultTest {
     @Test
     fun aShownLengthReadsBackAsTheSameMillimetres() {
         val russian = Formatter(UnitSystem.METRIC, 3, Locale.forLanguageTag("ru"))
-        assertEquals("4,250", russian.length(4250).number)
+        assertEquals(Quantity("4,250", "м"), russian.length(4250))
         assertEquals(4250, russian.parseLength(russian.length(4250).number))
     }
 }

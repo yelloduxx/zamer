@@ -2,12 +2,16 @@ package dev.bezh.zamer.ui
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import dev.bezh.zamer.AppContainer
+import dev.bezh.zamer.R
 import dev.bezh.zamer.ReadingTarget
 import dev.bezh.zamer.ble.FoundDevice
 import dev.bezh.zamer.ble.LinkState
@@ -144,7 +148,30 @@ data class SketchUiState(
     val open: SketchDoc? get() = sketches?.firstOrNull { it.id == openId }
 }
 
+/**
+ * The editor is the sole writer of geometry. Keep its most recent immutable snapshot while
+ * DataStore catches up, even if several gestures finish between two storage emissions.
+ * Metadata (including renames) still comes from the document supplied by the store.
+ */
+internal class SketchEditor {
+    private var latest by mutableStateOf<Pair<Long, Sketch>?>(null)
+
+    fun display(saved: SketchDoc): SketchDoc {
+        val snapshot = latest?.takeIf { it.first == saved.id } ?: return saved
+        return saved.copy(sketch = snapshot.second)
+    }
+
+    fun apply(saved: SketchDoc, transform: (SketchDoc) -> Sketch): Sketch? {
+        val visible = display(saved)
+        val next = transform(visible)
+        if (next == visible.sketch) return null
+        latest = saved.id to next
+        return next
+    }
+}
+
 class SketchViewModel(private val c: AppContainer) : ViewModel() {
+    internal val editor = SketchEditor()
     private val assigned = MutableStateFlow(0)
     private val openId = MutableStateFlow<Long?>(null)
 
@@ -201,14 +228,10 @@ class SketchViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun put(mm: Int, fromDevice: Boolean = false) {
-        val id = openId.value ?: return
-        viewModelScope.launch {
-            var measured = false
-            c.store.updateSketch(id) { doc ->
-                measured = doc.sketch.target != null
-                doc.put(mm)
-            }
-            if (measured && fromDevice) assigned.update { it + 1 }
+        val settings = ui.value.settings
+        editDocument { doc ->
+            if (doc.sketch.target != null && fromDevice) assigned.update { it + 1 }
+            doc.put(mm, settings.scaleFor(doc.background)).sketch
         }
     }
 
@@ -228,7 +251,21 @@ class SketchViewModel(private val c: AppContainer) : ViewModel() {
 
     fun erase(id: Long) = edit { it.delete(id) }
 
-    fun select(ref: SideRef) = edit { it.select(ref) }
+    fun select(ref: SideRef?) = edit { if (ref == null) it.copy(target = null) else it.select(ref) }
+
+    fun updateOptions(transform: (Settings) -> Settings) {
+        viewModelScope.launch { c.store.updateSettings(transform) }
+    }
+
+    fun rotate(id: Long, angle: Double) = edit { it.rotate(id, angle) }
+
+    fun dragEnd(lineId: Long, start: Boolean, to: Pt, join: Boolean) {
+        val settings = ui.value.settings
+        editDocument { doc ->
+            val scale = settings.scaleFor(doc.background)
+            doc.sketch.dragEnd(lineId, start, to, scale, doc.background is Background.Photo, join)
+        }
+    }
 
     fun move(id: Long, d: Pt) = edit { it.move(id, d) }
 
@@ -238,16 +275,20 @@ class SketchViewModel(private val c: AppContainer) : ViewModel() {
 
     fun clear() = edit { it.clear() }
 
-    private fun edit(transform: (Sketch) -> Sketch) {
+    private fun edit(transform: (Sketch) -> Sketch) = editDocument { transform(it.sketch) }
+
+    private fun editDocument(transform: (SketchDoc) -> Sketch) {
         val id = openId.value ?: return
-        viewModelScope.launch { c.store.updateSketch(id) { it.copy(sketch = transform(it.sketch)) } }
+        val saved = ui.value.sketches?.firstOrNull { it.id == id } ?: return
+        val next = editor.apply(saved, transform) ?: return
+        viewModelScope.launch { c.store.updateSketch(id) { it.copy(sketch = next) } }
     }
 }
 
 sealed interface PairPhase {
     data object Scanning : PairPhase
     data class Pairing(val device: FoundDevice) : PairPhase
-    data class Failed(val message: String) : PairPhase
+    data class Failed(@androidx.annotation.StringRes val reason: Int) : PairPhase
 }
 
 data class PairingUiState(
@@ -272,7 +313,9 @@ class PairingViewModel(private val c: AppContainer) : ViewModel() {
                     }
                 }
             } catch (e: Exception) {
-                _ui.update { it.copy(phase = PairPhase.Failed(e.message ?: "Scan failed")) }
+                if (e is CancellationException) throw e
+                val reason = if (e is SecurityException) R.string.pairing_need_permission else R.string.scan_failed
+                _ui.update { it.copy(phase = PairPhase.Failed(reason)) }
             }
         }
     }
@@ -286,9 +329,10 @@ class PairingViewModel(private val c: AppContainer) : ViewModel() {
         stopScan()
         _ui.update { it.copy(phase = PairPhase.Pairing(device)) }
         viewModelScope.launch {
-            when (val outcome = c.repository.pair(device)) {
+            when (c.repository.pair(device)) {
                 PairOutcome.Success -> Unit // the stored device switches the app to the main screen
-                is PairOutcome.Failure -> _ui.update { it.copy(phase = PairPhase.Failed(outcome.message)) }
+                PairOutcome.PermissionRequired -> _ui.update { it.copy(phase = PairPhase.Failed(R.string.pairing_need_permission)) }
+                PairOutcome.Failure -> _ui.update { it.copy(phase = PairPhase.Failed(R.string.pairing_failed)) }
             }
         }
     }

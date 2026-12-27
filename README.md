@@ -25,7 +25,7 @@ Download the `.apk` file under **Assets** in the [latest release](https://github
 - Each mode keeps its own sides, even after the app restarts.
 - Completed results go to the history. Give a result a name, such as "Kitchen floor", and search the history by name.
 - Every raw reading goes to a log. Tap a recent reading to reuse it for a side.
-- Metric or imperial units, 1 to 3 decimal places, light, dark or system theme, and Material You colours.
+- Choose metres, centimetres or feet. Centimetres show one decimal place to preserve millimetre precision. Pick a light, dark or system theme with optional Material You colours.
 
 ## Measuring wall height
 
@@ -39,6 +39,10 @@ The height is approximate. Depending on the shape of the rangefinder, its contac
 ## Sketches and export
 
 - Draw a plan on the grid or annotate a photo with measurements and notes. If you clear a sketch by accident, tap **Undo** to restore it. Earlier undo steps remain available.
+- Tap a line to assign the next reading. Drag the selected line to move it. Drag either round handle to adjust the angle with a magnifier. Double-tap the line to enter a length or tap an empty spot to deselect it.
+- Tap a rectangle, then drag a corner to rotate it around its centre or drag inside to move it.
+- A green ring means two endpoints will join when you lift your finger. Joined lines stay connected when you change a measurement. To start another line at a selected endpoint, first tap an empty spot.
+- Use the gear to choose metres, centimetres or feet and control alignment, endpoint joining, the magnifier and scaling separately. Scaling is on for plans and off for photos by default. With scaling on, new measurements resize the drawing. On a photo the first measured length sets the scale, so perspective can affect the proportions.
 - Save a sketch to the gallery or share it as a PNG image.
 - To open a plan in FreeCAD or another CAD program, choose **Export → Share as DXF (CAD)**. The DXF R12 file uses millimetres at 1:1, with separate layers for dimensions and notes.
 - Check the `UNMEASURED` layer for lines without readings and `MISMATCH` for lines whose drawn length differs from the reading by more than 2 mm. DXF export is unavailable for photo sketches because photos have no fixed scale.

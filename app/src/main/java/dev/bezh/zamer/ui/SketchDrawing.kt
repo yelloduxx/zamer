@@ -6,10 +6,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect as Bounds
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -24,12 +28,63 @@ import dev.bezh.zamer.domain.Formatter
 import dev.bezh.zamer.domain.Note
 import dev.bezh.zamer.domain.Pt
 import dev.bezh.zamer.domain.Rect
+import dev.bezh.zamer.domain.Segment
 import dev.bezh.zamer.domain.SideRef
 import dev.bezh.zamer.domain.SketchShape
 import kotlin.math.atan2
 
 internal data class SketchView(val originX: Float, val originY: Float, val pxPerUnit: Float) {
     fun at(p: Pt) = Offset(originX + p.x * pxPerUnit, originY + p.y * pxPerUnit)
+}
+
+// Keep the finger clear of the lens, and leave space for the controls at the top.
+internal fun loupeCenter(finger: Offset, size: Size, radius: Float, gap: Float, topInset: Float): Offset {
+    val inset = radius + gap / 4
+    val x = finger.x.coerceIn(inset, size.width - inset)
+    val y = finger.y - radius - gap
+    if (y >= inset + topInset) return Offset(x, y.coerceAtMost(size.height - inset))
+    // Near the top, prefer the side with more space so the user's palm won't cover the lens.
+    val side = if (finger.x < size.width / 2) finger.x + radius + gap else finger.x - radius - gap
+    val top = (inset + topInset).coerceAtMost(size.height - inset)
+    if (side in inset..(size.width - inset)) return Offset(side, finger.y.coerceIn(top, size.height - inset))
+    return Offset(x, (finger.y + radius + gap).coerceIn(top, size.height - inset))
+}
+
+internal val JointColor = Color(0xFF62F6AD)
+
+internal fun DrawScope.drawEndpointLoupe(
+    finger: Offset,
+    focus: Offset,
+    background: Color,
+    joined: Boolean = false,
+    scene: DrawScope.() -> Unit,
+) {
+    val gap = 36.dp.toPx()
+    val radius = minOf(48.dp.toPx(), size.minDimension / 2 - gap / 4)
+    if (radius < 20.dp.toPx()) return
+    val lens = loupeCenter(finger, size, radius, gap, 56.dp.toPx())
+    val circle = Path().apply { addOval(Bounds(lens, radius)) }
+    val shadow = Color.Black.copy(alpha = 0.65f)
+    drawCircle(shadow, radius + 3.dp.toPx(), lens)
+    clipPath(circle) {
+        drawRect(background)
+        // Repaint directly from the photo or grid, without the finger handles or measurement labels.
+        withTransform({
+            translate(lens.x - focus.x, lens.y - focus.y)
+            scale(2.5f, 2.5f, pivot = focus)
+        }) { scene() }
+    }
+    val accent = if (joined) JointColor else Color.White
+    drawCircle(accent, radius, lens, style = Stroke(2.dp.toPx()))
+    // A hollow reticle keeps the exact placement visible on light and dark backgrounds.
+    fun reticle(color: Color, width: Float) {
+        drawCircle(color, 5.dp.toPx(), lens, style = Stroke(width))
+        for (axis in listOf(Offset(1f, 0f), Offset(0f, 1f), Offset(-1f, 0f), Offset(0f, -1f))) {
+            drawLine(color, lens + axis * 6.dp.toPx(), lens + axis * 13.dp.toPx(), width, StrokeCap.Round)
+        }
+    }
+    reticle(shadow, 3.dp.toPx())
+    reticle(accent, 1.5.dp.toPx())
 }
 
 internal fun fitView(
@@ -185,7 +240,7 @@ private fun DrawScope.drawLabels(shapes: List<SketchShape>, view: SketchView, co
             val b = view.at(e.b)
             val selected = SideRef(s.id, side) == target
             val text = mm?.let { labels.formatter.length(it).toString() } ?: "?"
-            val room = (b - a).getDistance()
+            val room = (b - a).getDistance() - if (selected && s is Segment) 2 * (HandleRadius + 2.dp).toPx() else 0f
             var style = labels.style.copy(color = if (selected) colors.onSelected else colors.onLabel)
             var layout = labels.measurer.measure(text, style, density = this)
             while (pillWidth(layout) > room && style.fontSize > MinLabelSize) {

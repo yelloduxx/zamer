@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import dev.bezh.zamer.domain.Background
 import dev.bezh.zamer.domain.GRID_MM
 import dev.bezh.zamer.domain.MeasureMode
 import dev.bezh.zamer.domain.Pt
@@ -42,8 +43,16 @@ data class Settings(
     val keepScreenOn: Boolean = true,
     val haptics: Boolean = true,
     val dynamicColor: Boolean = true,
+    val sketchUnits: UnitSystem? = null,
+    val sketchJoin: Boolean = true,
+    val sketchLoupe: Boolean = true,
+    val planScale: Boolean = true,
+    val photoScale: Boolean = false,
+    val sketchSnapping: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
-)
+) {
+    fun scaleFor(background: Background) = if (background == Background.Plan) planScale else photoScale
+}
 
 @Serializable
 data class HistoryEntry(
@@ -90,6 +99,12 @@ class AppStore(private val context: Context) {
             p[KEEP_ON] = next.keepScreenOn
             p[HAPTICS] = next.haptics
             p[DYNAMIC] = next.dynamicColor
+            if (next.sketchUnits == null) p.remove(SKETCH_UNITS) else p[SKETCH_UNITS] = next.sketchUnits.name
+            p[JOIN_ENDS] = next.sketchJoin
+            p[LOUPE] = next.sketchLoupe
+            p[PLAN_SCALE] = next.planScale
+            p[PHOTO_SCALE] = next.photoScale
+            p[SNAPPING] = next.sketchSnapping
             p[THEME] = next.theme.name
         }
     }
@@ -102,6 +117,12 @@ class AppStore(private val context: Context) {
             keepScreenOn = this[KEEP_ON] ?: d.keepScreenOn,
             haptics = this[HAPTICS] ?: d.haptics,
             dynamicColor = this[DYNAMIC] ?: d.dynamicColor,
+            sketchUnits = this[SKETCH_UNITS]?.let { runCatching { UnitSystem.valueOf(it) }.getOrNull() },
+            sketchJoin = this[JOIN_ENDS] ?: d.sketchJoin,
+            sketchLoupe = this[LOUPE] ?: d.sketchLoupe,
+            planScale = this[PLAN_SCALE] ?: d.planScale,
+            photoScale = this[PHOTO_SCALE] ?: d.photoScale,
+            sketchSnapping = this[SNAPPING] ?: d.sketchSnapping,
             theme = this[THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: d.theme,
         )
     }
@@ -199,6 +220,12 @@ class AppStore(private val context: Context) {
         val KEEP_ON = booleanPreferencesKey("keep_screen_on")
         val HAPTICS = booleanPreferencesKey("haptics")
         val DYNAMIC = booleanPreferencesKey("dynamic_color")
+        val SKETCH_UNITS = stringPreferencesKey("sketch_units")
+        val JOIN_ENDS = booleanPreferencesKey("sketch_join_ends")
+        val LOUPE = booleanPreferencesKey("sketch_loupe")
+        val PLAN_SCALE = booleanPreferencesKey("sketch_plan_scale")
+        val PHOTO_SCALE = booleanPreferencesKey("sketch_photo_scale")
+        val SNAPPING = booleanPreferencesKey("sketch_snapping")
         val THEME = stringPreferencesKey("theme")
         val HEIGHT_GUIDE_HIDDEN = booleanPreferencesKey("height_guide_hidden")
         val HISTORY = stringPreferencesKey("history_json")

@@ -58,7 +58,9 @@ import dev.bezh.zamer.R
 import dev.bezh.zamer.ble.LinkState
 import dev.bezh.zamer.ble.ReferenceEdge
 import dev.bezh.zamer.data.HistoryEntry
+import dev.bezh.zamer.data.Settings
 import dev.bezh.zamer.data.ThemeMode
+import dev.bezh.zamer.domain.Background
 import dev.bezh.zamer.domain.Draft
 import dev.bezh.zamer.domain.Formatter
 import dev.bezh.zamer.domain.MeasureMode
@@ -76,10 +78,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-abstract class LabelFitTest(private val locale: String) {
+abstract class ComposeHostTest {
     // Robolectric reads the app's manifest, which never lists the compose test host; register it here
     // so ui-test-manifest need not leak into the debug APK.
     private val registerHost = object : ExternalResource() {
@@ -88,14 +87,19 @@ abstract class LabelFitTest(private val locale: String) {
             shadowOf(context.packageManager).addActivityIfNotPresent(ComponentName(context, ComponentActivity::class.java))
         }
     }
-    private val compose = createAndroidComposeRule<ComponentActivity>()
+    protected val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(registerHost).around(compose)
+}
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+abstract class LabelFitTest(private val locale: String) : ComposeHostTest() {
     private var fontScale by mutableFloatStateOf(1f)
     private val inset = Modifier.padding(horizontal = ScreenPadding)
-    private val formatter = Formatter(UnitSystem.METRIC, 2)
+    private val formatter = Formatter(UnitSystem.METRIC, 2, java.util.Locale.forLanguageTag(locale))
 
     @Test
     fun measure() = render("measure") {
@@ -107,6 +111,21 @@ abstract class LabelFitTest(private val locale: String) {
         }
         Row(inset) { InlineName(HistoryEntry(1, 0, MeasureMode.AREA, listOf(4000, 3000)), onRename = { _, _ -> }) }
         ActionRow(canUndo = true, onUndo = {}, onReset = {}, modifier = inset)
+    }
+
+    @Test
+    fun localizedMeasurements() = render("measurements") {
+        val values = Draft.Complete(listOf(13570, 9860, 2720))
+        val cm = rememberFormatter(UnitSystem.CENTIMETRES, 3)
+        val feet = rememberFormatter(UnitSystem.IMPERIAL, 2)
+        Column(inset) {
+            SlotRow(MeasureMode.VOLUME, values, cm, onSelect = {})
+            SlotRow(MeasureMode.VOLUME, values, feet, onSelect = {})
+            Column(Modifier.padding(horizontal = 28.dp)) {
+                ReadingValue(cm.length(13570))
+                ReadingValue(feet.volume(363.928544))
+            }
+        }
     }
 
     @Test
@@ -209,6 +228,11 @@ abstract class LabelFitTest(private val locale: String) {
     }
 
     @Test
+    fun sketchSettings() = renderMenu("sketch-settings", R.string.sketch_settings) {
+        SketchSettings(Settings(sketchUnits = UnitSystem.CENTIMETRES), Background.Plan, update = {})
+    }
+
+    @Test
     fun settingsDevice() = render("settings-device") {
         Column(inset, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SettingsCard(stringResource(R.string.settings_device)) {
@@ -224,7 +248,7 @@ abstract class LabelFitTest(private val locale: String) {
                 )
                 Text(stringResource(R.string.settings_units), style = MaterialTheme.typography.titleSmall)
                 Segmented(
-                    options = listOf(R.string.units_metric to UnitSystem.METRIC, R.string.units_imperial to UnitSystem.IMPERIAL),
+                    options = unitSymbols,
                     selected = UnitSystem.METRIC,
                     onSelect = {},
                 )

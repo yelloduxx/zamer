@@ -53,10 +53,10 @@ class RangefinderScanner(private val context: Context) {
         val record = scanRecord ?: return null
         val name = record.deviceName ?: cachedName(device) ?: ""
         val xiaomi = record.getServiceData(ParcelUuid(Uuids.XIAOMI_SERVICE))
-        val isRangefinder = name.startsWith(NAME_PREFIX, ignoreCase = true) ||
-            (xiaomi != null && xiaomi.size >= 4 && productId(xiaomi) in KNOWN_PRODUCT_IDS)
-        if (!isRangefinder) return null
-        return FoundDevice(device.address, name.ifEmpty { "HOTO rangefinder" }, rssi, device)
+        val product = xiaomi?.takeIf { it.size >= 4 }?.let(::productId)
+        if (!name.startsWith(NAME_PREFIX, ignoreCase = true) && product !in KNOWN_PRODUCT_IDS) return null
+        val model = if (product == XIAOMI_ID) "Xiaomi MJJGCJYD001QW" else "HOTO QWCJY001"
+        return FoundDevice(device.address, name.ifEmpty { model }, rssi, device)
     }
 
     private fun cachedName(device: BluetoothDevice): String? =
@@ -68,6 +68,7 @@ class RangefinderScanner(private val context: Context) {
     private companion object {
         const val NAME_PREFIX = "xiaojiang"
         // 0x09E2: HOTO QWCJY001. 0x0D1F: Xiaomi MJJGCJYD001QW, advertised as "xjiang.light.0003".
-        val KNOWN_PRODUCT_IDS = setOf(0x09E2, 0x0D1F)
+        const val XIAOMI_ID = 0x0D1F
+        val KNOWN_PRODUCT_IDS = setOf(0x09E2, XIAOMI_ID)
     }
 }

@@ -25,7 +25,7 @@ Lade die `.apk`-Datei unter **Assets** in der [neuesten Version](https://github.
 - Jeder Modus behält seine Seitenlängen auch nach einem Neustart der App.
 - Fertige Ergebnisse landen im Verlauf. Gib einem Ergebnis einen Namen wie „Küchenboden“, um es später über die Suche wiederzufinden.
 - Das Messprotokoll enthält alle Einzelmessungen. Tippe auf einen der letzten Messwerte, um ihn für eine Seite zu übernehmen.
-- Wähle Meter oder Fuß, eine bis drei Nachkommastellen und ein helles, dunkles oder vom System vorgegebenes Design. Auch die Farben von Material You sind verfügbar.
+- Wähle Meter, Zentimeter oder Fuß. In Zentimetern zeigt die App eine Nachkommastelle an, damit die Millimeter erhalten bleiben. Du kannst ein helles, dunkles oder vom System vorgegebenes Design und die Farben von Material You wählen.
 
 ## Wandhöhe messen
 
@@ -39,6 +39,10 @@ Die Höhe ist ein Näherungswert. Je nach Gehäuseform kann sich der Auflagepunk
 ## Skizzen und Export
 
 - Zeichne einen Grundriss auf dem Punktraster oder ergänze ein Foto um Maße und Notizen. Wenn du eine Skizze versehentlich leerst, kannst du sie mit **Rückgängig** wiederherstellen. Auch frühere Schritte lassen sich weiterhin rückgängig machen.
+- Tippe auf eine Linie, um ihr die nächste Messung zuzuweisen. Ziehe die markierte Linie, um sie zu verschieben. Beim Ziehen an einem der beiden Kreise hilft eine Lupe, den Endpunkt genau zu platzieren. Ein Doppeltipp öffnet die Längeneingabe. Tippe auf eine freie Stelle, um die Auswahl aufzuheben.
+- Tippe auf ein Rechteck. Ziehe an einer Ecke, um es um seinen Mittelpunkt zu drehen, oder im Inneren, um es zu verschieben.
+- Ein grüner Ring zeigt an, dass sich die Endpunkte beim Loslassen verbinden. Beim Ändern einer Länge bleibt die Verbindung erhalten. Um eine neue Linie an einem markierten Ende zu beginnen, tippe zuerst auf eine freie Stelle.
+- Über das Zahnrad wählst du die Einheit (Meter, Zentimeter oder Fuß) und steuerst Ausrichtung, Verbinden der Enden, Lupe und Maßstab getrennt. Bei aktivem Maßstab ändern neue Messungen die Größe der Formen. Bei Plänen ist der Maßstab standardmäßig aktiv, bei Fotos ist er optional. Auf Fotos bestimmt die erste Messung den Maßstab. Die Perspektive kann die Proportionen beeinflussen.
 - Speichere die Skizze in der Galerie oder teile sie als PNG-Bild.
 - Wähle **Exportieren → Als DXF teilen (CAD)**, um einen Grundriss in FreeCAD oder einem anderen CAD-Programm zu öffnen. Die DXF-R12-Datei verwendet Millimeter im Maßstab 1:1. Maße und Notizen liegen auf getrennten Ebenen.
 - Auf der Ebene `UNMEASURED` findest du Linien ohne Messwert. Auf `MISMATCH` liegen Linien, deren gezeichnete Länge um mehr als 2 mm vom Messwert abweicht. Für Fotoskizzen ist kein DXF-Export möglich, da Fotos keinen festen Maßstab haben.
@@ -56,7 +60,7 @@ Die Höhe ist ein Näherungswert. Je nach Gehäuseform kann sich der Auflagepunk
 2. Öffne Zamer und erlaube den Bluetooth-Zugriff. Die App benötigt keinen Standortzugriff.
 3. Wähle das Messgerät aus der Liste aus.
 
-Das Messgerät kann jeweils nur mit einer App gekoppelt sein. Nach der Kopplung mit einer anderen App zeigt Zamer „Neu koppeln nötig“ an. Tippe auf **Koppeln**, um das Gerät wieder mit Zamer zu verbinden. Der Verlauf bleibt erhalten.
+Das Messgerät kann jeweils nur mit einer App gekoppelt sein. Nach der Kopplung mit einer anderen App zeigt Zamer „Erneut koppeln“ an. Tippe auf **Koppeln**, um das Gerät wieder mit Zamer zu verbinden. Der Verlauf bleibt erhalten.
 
 ## App erstellen
 

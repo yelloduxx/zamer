@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.ViewInAr
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +56,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,7 +74,14 @@ import dev.bezh.zamer.ble.RangefinderRepository
 import dev.bezh.zamer.domain.Formatter
 import dev.bezh.zamer.domain.MeasureMode
 import dev.bezh.zamer.domain.Side
+import dev.bezh.zamer.domain.UnitSystem
 import kotlinx.coroutines.delay
+
+@Composable
+internal fun rememberFormatter(units: UnitSystem, decimals: Int): Formatter {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(units, decimals, locale) { Formatter(units, decimals, locale) }
+}
 
 enum class BtReadiness { NeedsPermission, BluetoothOff, Ready }
 
@@ -170,7 +180,10 @@ fun ConnectionPill(
             }
             if (action != null) {
                 Spacer(Modifier.width(4.dp))
-                TextButton(onClick = action.second) { FitText(stringResource(action.first)) }
+                TextButton(
+                    onClick = action.second,
+                    contentPadding = if (compact) PaddingValues(horizontal = 6.dp) else ButtonDefaults.TextButtonContentPadding,
+                ) { FitText(stringResource(action.first)) }
             }
         }
     }

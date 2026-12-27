@@ -78,7 +78,8 @@ import kotlin.math.roundToInt
 @Composable
 fun SketchListScreen(vm: SketchViewModel, onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val formatter = remember(ui.settings.units, ui.settings.decimals) { Formatter(ui.settings.units, ui.settings.decimals) }
+    val units = ui.settings.sketchUnits ?: ui.settings.units
+    val formatter = rememberFormatter(units, ui.settings.decimals)
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     val context = LocalContext.current
     var importing by remember { mutableStateOf(false) }

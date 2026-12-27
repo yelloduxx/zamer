@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FitScreen
 import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -47,13 +48,16 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
@@ -83,6 +87,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -93,7 +99,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -106,6 +115,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.bezh.zamer.R
+import dev.bezh.zamer.data.Settings
 import dev.bezh.zamer.data.imageName
 import dev.bezh.zamer.data.saveToGallery
 import dev.bezh.zamer.data.shareDxf
@@ -125,6 +135,7 @@ import dev.bezh.zamer.domain.toDxf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -153,15 +164,14 @@ fun SketchScreen(
     onEnableBluetooth: () -> Unit,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val formatter = remember(ui.settings.units, ui.settings.decimals) {
-        Formatter(ui.settings.units, ui.settings.decimals)
-    }
+    val units = ui.settings.sketchUnits ?: ui.settings.units
+    val formatter = rememberFormatter(units, ui.settings.decimals)
     val haptics = LocalHapticFeedback.current
     val countOnEntry = remember { ui.assignedCount }
     LaunchedEffect(ui.assignedCount) {
         if (ui.assignedCount > countOnEntry && ui.settings.haptics) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
     }
-    val doc = ui.open ?: return
+    val doc = vm.editor.display(ui.open ?: return)
     var tool by rememberSaveable { mutableStateOf(SketchTool.LINE) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var fits by remember { mutableIntStateOf(0) }
@@ -257,6 +267,7 @@ fun SketchScreen(
                     tool = tool,
                     formatter = formatter,
                     fits = fits,
+                    settings = ui.settings,
                     onDraw = { a, b -> vm.draw(tool, a, b) },
                     picked = pickedNote,
                     marker = (editing as? Typing.Text)?.takeIf { it.id == null }?.at,
@@ -269,30 +280,39 @@ fun SketchScreen(
                         vm.select(it)
                         editing = Typing.Length(it)
                     },
-                    onPick = { picked = it },
+                    onPick = {
+                        picked = it
+                        vm.select(null)
+                    },
                     onPlace = { editing = Typing.Text(it) },
                     onWrite = {
+                        vm.select(null)
                         picked = it.id
                         editing = Typing.Text(it.at, it.id, it.text)
                     },
                     onMove = vm::move,
+                    onRotate = vm::rotate,
+                    onDragEnd = vm::dragEnd,
                     onPickUp = { if (ui.settings.haptics) haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
                     onTouch = { editing = null },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            sketch.totalArea?.let {
-                AreaBadge(
-                    stringResource(R.string.sketch_total_area, formatter.area(it).toString()),
-                    Modifier.align(Alignment.TopStart).padding(12.dp),
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    sketch.totalArea?.let {
+                        AreaBadge(stringResource(R.string.sketch_total_area, formatter.area(it).toString()))
+                    }
+                }
+                SketchSettings(
+                    settings = ui.settings,
+                    background = doc.background,
+                    update = vm::updateOptions,
+                    enabled = editing == null,
                 )
-            }
-            FilledTonalIconButton(
-                onClick = { fits++ },
-                enabled = drawn,
-                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-            ) {
-                Icon(Icons.Rounded.FitScreen, contentDescription = stringResource(R.string.sketch_fit))
+                FilledTonalIconButton(onClick = { fits++ }, enabled = drawn) {
+                    Icon(Icons.Rounded.FitScreen, contentDescription = stringResource(R.string.sketch_fit))
+                }
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
@@ -338,6 +358,8 @@ fun SketchScreen(
                 stringResource(
                     when {
                         tool == SketchTool.TEXT -> R.string.sketch_prompt_note
+                        sketch.activeShape is Segment -> R.string.sketch_prompt_line
+                        sketch.activeShape is Rect -> R.string.sketch_prompt_rect
                         sketch.target != null -> R.string.sketch_prompt_measure
                         sketch.shapes.isEmpty() -> R.string.sketch_prompt_draw
                         else -> R.string.sketch_prompt_select
@@ -345,6 +367,7 @@ fun SketchScreen(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 2,
                 modifier = inset,
             )
         }
@@ -605,12 +628,85 @@ internal fun ToolSelector(selected: SketchTool, onSelect: (SketchTool) -> Unit, 
     }
 }
 
+@Composable
+internal fun SketchSettings(
+    settings: Settings,
+    background: Background,
+    update: ((Settings) -> Settings) -> Unit,
+    enabled: Boolean = true,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilledTonalIconButton(onClick = { open = true }, enabled = enabled) {
+            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.sketch_settings))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SketchSwitch(R.string.sketch_snap, settings.sketchSnapping) { on ->
+                update { it.copy(sketchSnapping = on) }
+            }
+            SketchSwitch(R.string.sketch_join, settings.sketchJoin) { on ->
+                update { it.copy(sketchJoin = on) }
+            }
+            SketchSwitch(R.string.sketch_loupe, settings.sketchLoupe) { on ->
+                update { it.copy(sketchLoupe = on) }
+            }
+            SketchSwitch(R.string.sketch_scale, settings.scaleFor(background)) { on ->
+                update { if (background == Background.Plan) it.copy(planScale = on) else it.copy(photoScale = on) }
+            }
+            val units = settings.sketchUnits ?: settings.units
+            HorizontalDivider()
+            Text(
+                stringResource(R.string.settings_units),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 12.dp, top = 12.dp),
+            )
+            unitOptions.forEach { (label, value) ->
+                DropdownMenuItem(
+                    modifier = Modifier.semantics {
+                        role = Role.RadioButton
+                        selected = units == value
+                    },
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { RadioButton(selected = units == value, onClick = null) },
+                    onClick = {
+                        update { it.copy(sketchUnits = value) }
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SketchSwitch(label: Int, checked: Boolean, change: (Boolean) -> Unit) {
+    DropdownMenuItem(
+        modifier = Modifier.semantics {
+            role = Role.Switch
+            toggleableState = ToggleableState(checked)
+        },
+        text = { Text(stringResource(label)) },
+        trailingIcon = { Switch(checked = checked, onCheckedChange = null) },
+        onClick = { change(!checked) },
+    )
+}
+
+internal val HandleRadius = 8.dp
+
+private val Sketch.activeShape: SketchShape?
+    get() = target?.let { ref -> shapes.firstOrNull { it.id == ref.shapeId } }
+
 private sealed interface Touch {
     data object Pending : Touch
 
-    data class Drawing(val start: Pt, val end: Snap) : Touch
+    data class Drawing(val start: Pt, val end: Snap, val startJoined: Boolean) : Touch
 
-    data class Carrying(val id: Long, val shift: Pt = Pt(0, 0), val moved: Boolean = false) : Touch
+    data class Rotating(val rect: Rect) : Touch
+
+    data class Carrying(val id: Long, val shift: Pt = Pt(0, 0), val moved: Boolean = false, val joint: Pt? = null) : Touch
+
+    data class Adjusting(val line: Segment, val start: Boolean, val end: Snap, val finger: Offset) : Touch
 
     data object Viewing : Touch
 }
@@ -623,24 +719,28 @@ internal fun SketchCanvas(
     tool: SketchTool,
     formatter: Formatter,
     fits: Int,
+    settings: Settings,
     picked: Long?,
     marker: Pt?,
     onDraw: (Pt, Pt) -> Unit,
-    onSelect: (SideRef) -> Unit,
+    onSelect: (SideRef?) -> Unit,
     onEdit: (SideRef) -> Unit,
     onPick: (Long?) -> Unit,
     onPlace: (Pt) -> Unit,
     onWrite: (Note) -> Unit,
     onMove: (Long, Pt) -> Unit,
+    onRotate: (Long, Double) -> Unit,
+    onDragEnd: (Long, Boolean, Pt, Boolean) -> Unit,
     onPickUp: () -> Unit,
     onTouch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val spacing = with(density) { GridSpacing.toPx() }
-    val snapReach = with(density) { 20.dp.toPx() }
+    val joinReach = with(density) { 14.dp.toPx() }
     val alignReach = with(density) { 15.dp.toPx() }
     val tapReach = with(density) { 24.dp.toPx() }
+    val handleRadius = with(density) { HandleRadius.toPx() }
     val noteReach = with(density) { 8.dp.toPx() }
     val minDotGap = with(density) { MinDotGap.toPx() }
     val padding = with(density) { FitPadding.toPx() }
@@ -715,6 +815,10 @@ internal fun SketchCanvas(
     val current by rememberUpdatedState(sketch)
     val draw by rememberUpdatedState(onDraw)
     val currentTool by rememberUpdatedState(tool)
+    val options by rememberUpdatedState(settings)
+    val rotate by rememberUpdatedState(onRotate)
+    val adjust by rememberUpdatedState(onDragEnd)
+    val selected by rememberUpdatedState(sketch.activeShape?.takeIf { tool != SketchTool.TEXT && picked == null })
     val select by rememberUpdatedState(onSelect)
     val edit by rememberUpdatedState(onEdit)
     val move by rememberUpdatedState(onMove)
@@ -734,10 +838,11 @@ internal fun SketchCanvas(
         is Background.Photo -> null
     }
 
+    val canvasColor = if (grid != null) scheme.surfaceContainerLow else Color.Black
     Canvas(
         modifier
             .clip(RoundedCornerShape(28.dp))
-            .background(if (grid != null) scheme.surfaceContainerLow else Color.Black)
+            .background(canvasColor)
             .onSizeChanged { canvasSize = it }
             .pointerInput(Unit) {
                 var lastTap: Pair<Long, Offset>? = null
@@ -751,22 +856,76 @@ internal fun SketchCanvas(
                     fun unitsPerPx() = 1 / pxPerUnit
                     fun world(p: Offset) = Offset(p.x - originX, p.y - originY) * unitsPerPx()
                     fun step() = grid?.let { it * dotStep(it * pxPerUnit, minDotGap) }
-                    fun snap(p: Offset, from: Pt? = null) =
-                        world(p).let { current.snap(it.x, it.y, snapReach * unitsPerPx(), alignReach * unitsPerPx(), step(), from) }
+                    fun snap(p: Offset, from: Pt? = null, exclude: Long? = null): Snap {
+                        val at = world(p)
+                        return current.snap(
+                            at.x, at.y, joinReach * unitsPerPx(), alignReach * unitsPerPx(), step(), from, exclude,
+                            join = options.sketchJoin, alignToDrawing = options.sketchSnapping,
+                        )
+                    }
+                    val view = SketchView(originX, originY, pxPerUnit)
+                    val rect = selected as? Rect
+                    val center = rect?.let { (view.at(it.a) + view.at(it.b)) / 2f }
+                    val corner = rect?.points?.map(view::at)?.minByOrNull { (it - down.position).getDistance() }
+                        ?.takeIf { (it - down.position).getDistance() <= minOf(tapReach, (it - checkNotNull(center)).getDistance() * 0.6f) }
+                    fun turn(position: Offset): Touch.Rotating {
+                        val pivot = checkNotNull(center)
+                        val v = checkNotNull(corner) - pivot
+                        val w = v + (position - down.position)
+                        val delta = atan2(w.y, w.x) - atan2(v.y, v.x)
+                        return Touch.Rotating(checkNotNull(rect).copy(angle = rect.angle + delta))
+                    }
+                    val handle = (selected as? Segment)?.let { line ->
+                        val a = view.at(line.a)
+                        val b = view.at(line.b)
+                        val da = (down.position - a).getDistance()
+                        val db = (down.position - b).getDistance()
+                        // Reserve the middle of short lines for moving the whole segment.
+                        val reach = ((a - b).getDistance() / 3).coerceIn(handleRadius, tapReach)
+                        if (minOf(da, db) <= reach) line to (da <= db) else null
+                    }
+                    val slop = if (handle == null && corner == null) viewConfiguration.touchSlop else minOf(3.dp.toPx(), viewConfiguration.touchSlop)
+                    fun adjustTo(position: Offset): Touch.Adjusting {
+                        val (line, start) = checkNotNull(handle)
+                        val point = if (start) line.a else line.b
+                        val anchor = if (start) line.b else line.a
+                        val end = snap(view.at(point) + (position - down.position), anchor, line.id)
+                        return Touch.Adjusting(line, start, end, position)
+                    }
                     fun drawFrom(start: Pt) = start.takeIf { currentTool == SketchTool.LINE }
                     fun sideAtDown() = world(down.position).let { current.sideAt(it.x, it.y, tapReach * unitsPerPx()) }
                     fun noteAtDown(): Note? {
-                        val view = SketchView(originX, originY, pxPerUnit)
                         return current.shapes.filterIsInstance<Note>().lastOrNull {
                             noteBox(it, view, noteText(it, currentLabels)).inflate(noteReach).contains(down.position)
                         }
                     }
 
+                    val hit = world(down.position).let { current.shapeAt(it.x, it.y, tapReach * unitsPerPx()) }
+                    val movable = selected?.takeIf {
+                        handle == null && corner == null && hit == it.id && noteAtDown() == null
+                    }
+                    fun carry(id: Long, position: Offset): Touch.Carrying {
+                        val drag = (position - down.position) * unitsPerPx()
+                        val shift = current.dropShift(
+                            id, drag.x, drag.y,
+                            reach = joinReach * unitsPerPx(),
+                            step = if (options.sketchSnapping) step() else null,
+                            joinEnds = options.sketchJoin,
+                        )
+                        val joint = if (options.sketchJoin) {
+                            current.shapes.firstOrNull { it.id == id }?.points?.map { it + shift }?.firstOrNull { p ->
+                                current.shapes.any { it.id != id && p in it.points }
+                            }
+                        } else null
+                        return Touch.Carrying(id, shift, moved = true, joint = joint)
+                    }
+
                     var state: Touch = Touch.Pending
-                    var held = second
+                    var highlighted: Pt? = null
+                    var held = false
                     var lastAt = down.uptimeMillis
                     while (true) {
-                        val event = if (state == Touch.Pending && !held) {
+                        val event = if (state == Touch.Pending && !held && !second && handle == null && corner == null && movable == null) {
                             val wait = down.uptimeMillis + viewConfiguration.longPressTimeoutMillis - lastAt
                             withTimeoutOrNull(wait.coerceAtLeast(0)) { awaitPointerEvent() }
                         } else {
@@ -783,7 +942,7 @@ internal fun SketchCanvas(
                         }
                         lastAt = event.changes.first().uptimeMillis
                         val pressed = event.changes.count { it.pressed }
-                        if (pressed == 0) break
+                        if (pressed == 0 && state == Touch.Viewing) break
                         if (state == Touch.Viewing || pressed > 1) {
                             state = Touch.Viewing
                             gesture = null
@@ -800,36 +959,46 @@ internal fun SketchCanvas(
                             event.changes.forEach { it.consume() }
                             continue
                         }
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                        val moved = (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        val moved = (change.position - down.position).getDistance() > slop
                         state = when (val now = state) {
                             Touch.Pending -> when {
-                                !moved || second -> now
+                                !moved -> now
+                                handle != null -> adjustTo(change.position)
+                                corner != null -> turn(change.position)
+                                movable != null -> carry(movable.id, change.position)
                                 currentTool == SketchTool.TEXT -> Touch.Viewing
                                 else -> {
-                                    val start = snap(down.position).at
-                                    Touch.Drawing(start, snap(change.position, drawFrom(start)))
+                                    val start = snap(down.position)
+                                    Touch.Drawing(start.at, snap(change.position, drawFrom(start.at)), start.joined)
                                 }
                             }
+                            is Touch.Adjusting -> adjustTo(change.position)
+                            is Touch.Rotating -> turn(change.position)
                             is Touch.Drawing -> now.copy(end = snap(change.position, drawFrom(now.start)))
-                            is Touch.Carrying ->
-                                if (!moved && !now.moved) {
-                                    now
-                                } else {
-                                    val drag = (change.position - down.position) * unitsPerPx()
-                                    now.copy(shift = current.dropShift(now.id, drag.x, drag.y, snapReach * unitsPerPx(), step()), moved = true)
-                                }
+                            is Touch.Carrying -> if (now.moved || moved) carry(now.id, change.position) else now
                             Touch.Viewing -> now
                         }
+                        val joint = when (val preview = state) {
+                            is Touch.Adjusting -> preview.end.takeIf { it.joined }?.at
+                            is Touch.Drawing -> preview.end.takeIf { it.joined }?.at
+                            is Touch.Carrying -> preview.joint
+                            else -> null
+                        }
+                        if (joint != null && joint != highlighted) pickUp()
+                        highlighted = joint
+                        // A fast drag can finish between move events. Commit the release position.
+                        if (pressed == 0) break
                         if (state != Touch.Pending) {
                             gesture = state
                             change.consume()
                         }
                     }
-                    gesture = null
                     when (val end = state) {
                         Touch.Viewing -> Unit
                         is Touch.Drawing -> draw(end.start, end.end.at)
+                        is Touch.Adjusting -> adjust(end.line.id, end.start, end.end.at, end.end.joined)
+                        is Touch.Rotating -> rotate(end.rect.id, end.rect.angle)
                         is Touch.Carrying -> when {
                             end.moved -> move(end.id, end.shift)
                             current.shapes.any { it.id == end.id && it is Note } -> pick(end.id)
@@ -837,63 +1006,112 @@ internal fun SketchCanvas(
                         }
                         Touch.Pending -> {
                             val note = noteAtDown()
+                            val side = if (handle != null) SideRef(handle.first.id, 0) else sideAtDown() ?: hit?.let { SideRef(it, 0) }
                             when {
-                                second -> note?.let(write) ?: sideAtDown()?.let(edit)
+                                second && note != null -> write(note)
+                                second && side != null -> edit(side)
                                 currentTool == SketchTool.TEXT -> note?.let(write) ?: world(down.position).let {
                                     place(Pt(it.x.roundToInt(), it.y.roundToInt()))
                                 }
                                 else -> {
-                                    if (note != null) pick(note.id) else sideAtDown()?.let(select) ?: pick(null)
-                                    if (!held) lastTap = lastAt to down.position
+                                    if (note != null) pick(note.id) else select(side)
+                                    if (!held && (note != null || side != null)) lastTap = lastAt to down.position
                                 }
                             }
                         }
                     }
+                    // Publish the final geometry before dropping the drag preview.
+                    gesture = null
                 }
             },
     ) {
         val view = SketchView(originX, originY, pxPerUnit)
-        when (background) {
-            Background.Plan -> {
-                val unit = GRID_MM * pxPerUnit * dotStep(GRID_MM * pxPerUnit, minDotGap)
-                val columns = ceil(-originX / unit).toInt()..floor((size.width - originX) / unit).toInt()
-                val rows = ceil(-originY / unit).toInt()..floor((size.height - originY) / unit).toInt()
-                val dots = buildList {
-                    for (x in columns) for (y in rows) add(Offset(originX + x * unit, originY + y * unit))
+        var gridPoints: List<Offset>? = null
+        fun DrawScope.backdrop() {
+            when (background) {
+                Background.Plan -> {
+                    val unit = GRID_MM * pxPerUnit * dotStep(GRID_MM * pxPerUnit, minDotGap)
+                    val columns = ceil(-originX / unit).toInt()..floor((size.width - originX) / unit).toInt()
+                    val rows = ceil(-originY / unit).toInt()..floor((size.height - originY) / unit).toInt()
+                    val dots = gridPoints ?: buildList {
+                        for (x in columns) for (y in rows) add(Offset(originX + x * unit, originY + y * unit))
+                    }.also { gridPoints = it }
+                    drawPoints(dots, PointMode.Points, scheme.outlineVariant, strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
                 }
-                drawPoints(dots, PointMode.Points, scheme.outlineVariant, strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
-            }
-            is Background.Photo -> photo?.let {
-                drawImage(
-                    it,
-                    dstOffset = IntOffset(originX.roundToInt(), originY.roundToInt()),
-                    dstSize = IntSize((background.width * pxPerUnit).roundToInt(), (background.height * pxPerUnit).roundToInt()),
-                    filterQuality = FilterQuality.Medium,
-                )
+                is Background.Photo -> photo?.let {
+                    drawImage(
+                        it,
+                        dstOffset = IntOffset(originX.roundToInt(), originY.roundToInt()),
+                        dstSize = IntSize((background.width * pxPerUnit).roundToInt(), (background.height * pxPerUnit).roundToInt()),
+                        filterQuality = FilterQuality.Medium,
+                    )
+                }
             }
         }
+        backdrop()
 
         val carried = gesture as? Touch.Carrying
-        val shapes = current.shapes.map { s -> if (s.id == carried?.id) s.mapPoints { it + carried.shift } else s }
+        val adjusting = gesture as? Touch.Adjusting
+        val rotated = (gesture as? Touch.Rotating)?.rect
+        val adjusted = adjusting?.let {
+            current.adjustedLine(it.line, it.start, it.end.at, settings.scaleFor(background), background is Background.Photo, it.end.joined)
+        }
+        val shapes = current.shapes.map { s ->
+            when {
+                s.id == carried?.id -> s.mapPoints { it + carried.shift }
+                s.id == adjusted?.id -> adjusted
+                s.id == rotated?.id -> rotated
+                else -> s
+            }
+        }
         drawShapes(shapes, view, colors, labels, target = current.target, picked = picked, carried = carried?.id)
+        val active = selected
+        if (active != null && (carried == null || carried.id == active.id)) {
+            shapes.firstOrNull { it.id == active.id }?.points?.forEach { point ->
+                val center = view.at(point)
+                colors.halo?.let { drawCircle(it, 10.dp.toPx(), center) }
+                drawCircle(colors.raised, handleRadius, center)
+                val joined = settings.sketchJoin && shapes.any { it.id != active.id && point in it.points }
+                drawCircle(if (joined) JointColor else colors.onSelected, 5.dp.toPx(), center)
+            }
+        }
         marker?.let {
             colors.halo?.let { halo -> drawCircle(halo, 8.dp.toPx(), view.at(it)) }
             drawCircle(colors.raised, 6.dp.toPx(), view.at(it))
         }
 
-        (gesture as? Touch.Drawing)?.let { (a, end) ->
+        val drawing = gesture as? Touch.Drawing
+        (drawing?.end ?: adjusting?.end)?.let { end ->
             val guide = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
             end.guides.forEach { g ->
                 val p = view.at(g.through)
                 val (from, to) = if (g.vertical) Offset(p.x, 0f) to Offset(p.x, size.height) else Offset(0f, p.y) to Offset(size.width, p.y)
                 drawLine(colors.raised.copy(alpha = 0.5f), from, to, 1.dp.toPx(), pathEffect = guide)
             }
+        }
+        if (settings.sketchLoupe && adjusting != null && adjusted != null) {
+            val focus = view.at(if (adjusting.start) adjusted.a else adjusted.b)
+            drawEndpointLoupe(adjusting.finger, focus, canvasColor, adjusting.end.joined) {
+                backdrop()
+                drawShapes(shapes, view, colors, labels = null, target = current.target, stroke = 0.75.dp.toPx())
+            }
+        }
+        drawing?.let { (a, end) ->
             val b = end.at
             val shape: SketchShape = if (tool == SketchTool.LINE) Segment(0, a, b) else Rect(0, a, b)
             shape.edges.forEach {
                 drawLine(colors.raised.copy(alpha = 0.7f), view.at(it.a), view.at(it.b), 3.dp.toPx(), StrokeCap.Round)
             }
         }
+        fun highlight(point: Pt) {
+            val at = view.at(point)
+            drawCircle(Color.Black.copy(alpha = 0.8f), 14.dp.toPx(), at, style = Stroke(6.dp.toPx()))
+            drawCircle(JointColor, 14.dp.toPx(), at, style = Stroke(3.dp.toPx()))
+            drawCircle(JointColor, 4.dp.toPx(), at)
+        }
+        if (drawing?.startJoined == true) highlight(drawing.start)
+        (drawing?.end ?: adjusting?.end)?.takeIf { it.joined }?.let { highlight(it.at) }
+        carried?.joint?.let(::highlight)
     }
 }
 

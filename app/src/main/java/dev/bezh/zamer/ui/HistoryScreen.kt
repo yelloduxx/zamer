@@ -95,7 +95,7 @@ fun HistoryScreen(container: AppContainer, contentPadding: PaddingValues) {
     val entries by container.store.history.collectAsStateWithLifecycle(emptyList())
     val readings by container.store.readings.collectAsStateWithLifecycle(emptyList())
     val settings by container.store.settings.collectAsStateWithLifecycle(Settings())
-    val formatter = remember(settings.units, settings.decimals) { Formatter(settings.units, settings.decimals) }
+    val formatter = rememberFormatter(settings.units, settings.decimals)
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(HistoryTab.Results) }
     var confirmClear by remember { mutableStateOf(false) }

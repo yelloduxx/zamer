@@ -92,9 +92,7 @@ fun MeasureScreen(
     onOpenSketch: () -> Unit,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val formatter = remember(ui.settings.units, ui.settings.decimals) {
-        Formatter(ui.settings.units, ui.settings.decimals)
-    }
+    val formatter = rememberFormatter(ui.settings.units, ui.settings.decimals)
     val haptics = LocalHapticFeedback.current
     val hapticsOn by rememberUpdatedState(ui.settings.haptics)
     LaunchedEffect(vm) {
@@ -342,19 +340,7 @@ private fun Readout(
                                 },
                                 label = "reading",
                             ) { (q, _) ->
-                                Row(verticalAlignment = Alignment.Bottom) {
-                                    Text(
-                                        text = q.number,
-                                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 84.sp, lineHeight = 92.sp),
-                                        maxLines = 1,
-                                    )
-                                    Spacer(Modifier.width(10.dp))
-                                    Text(
-                                        text = q.unit,
-                                        style = MaterialTheme.typography.headlineLarge,
-                                        modifier = Modifier.padding(bottom = 12.dp),
-                                    )
-                                }
+                                ReadingValue(q)
                             }
                         }
                         if (extra != null) {
@@ -407,6 +393,24 @@ private fun LocalContentColorAlpha(alpha: Float) =
     androidx.compose.material3.LocalContentColor.current.copy(alpha = alpha)
 
 @Composable
+internal fun ReadingValue(q: Quantity) {
+    Row {
+        // Measure the localized unit first so a long reading cannot push it off the card.
+        FitText(
+            text = q.number,
+            modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+            style = MaterialTheme.typography.displayLarge.copy(fontSize = 84.sp, lineHeight = 92.sp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = q.unit,
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.alignByBaseline(),
+        )
+    }
+}
+
+@Composable
 internal fun SlotRow(mode: MeasureMode, draft: Draft, formatter: Formatter, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = TileSpacing) {
         draft.values.forEachIndexed { i, mm ->
@@ -418,18 +422,18 @@ internal fun SlotRow(mode: MeasureMode, draft: Draft, formatter: Formatter, onSe
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 border = if (waiting) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
             ) {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.padding(horizontal = if (draft.values.size == 3) 10.dp else 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         stringResource(mode.sides[i].label),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val q = mm?.let(formatter::length)
-                    Text(
+                    FitText(
                         text = q?.toString() ?: "—",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = if (q == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            color = if (q == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+                        ),
                     )
                 }
             }

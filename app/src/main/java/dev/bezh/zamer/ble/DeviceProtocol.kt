@@ -101,7 +101,7 @@ enum class DeviceUnit { METRES, FEET }
 
 val UnitSystem.deviceUnit: DeviceUnit
     get() = when (this) {
-        UnitSystem.METRIC -> DeviceUnit.METRES
+        UnitSystem.METRIC, UnitSystem.CENTIMETRES -> DeviceUnit.METRES
         UnitSystem.IMPERIAL -> DeviceUnit.FEET
     }
 

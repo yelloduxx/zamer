@@ -25,7 +25,7 @@ Descarga el archivo `.apk` de la sección **Assets** de la [última versión](ht
 - Cada modo conserva las medidas de sus lados incluso al reiniciar la aplicación.
 - Los resultados se guardan en el historial. Puedes darles un nombre, como «Suelo de la cocina», y buscarlos por ese nombre.
 - El registro guarda todas las mediciones individuales. Toca una reciente para asignarla a un lado.
-- Elige metros o pies, de uno a tres decimales y el tema claro, oscuro o del sistema. También puedes usar los colores de Material You.
+- Elige metros, centímetros o pies. Los centímetros se muestran con un decimal para conservar la precisión de un milímetro. Puedes elegir el tema claro, oscuro o del sistema y usar los colores de Material You.
 
 ## Cómo medir la altura de una pared
 
@@ -39,6 +39,10 @@ La altura es aproximada. Según la forma del medidor, el punto de apoyo puede ca
 ## Croquis y exportación
 
 - Dibuja un plano en la cuadrícula o añade medidas y notas a una foto. Si borras el contenido de un croquis por error, toca **Deshacer** para recuperarlo. También podrás deshacer los pasos anteriores.
+- Toca una línea para asignarle la siguiente medición. Arrastra la línea seleccionada para moverla. Al arrastrar uno de los dos círculos, una lupa te permite colocar el extremo con precisión. Toca dos veces la línea para introducir la longitud o toca un espacio vacío para quitar la selección.
+- Toca un rectángulo. Arrastra una esquina para girarlo sobre su centro o arrastra el interior para moverlo.
+- Un anillo verde indica que los extremos se unirán al levantar el dedo. La unión se mantiene al cambiar una medida. Para iniciar otra línea desde un extremo seleccionado, toca primero un espacio vacío.
+- En el engranaje puedes elegir metros, centímetros o pies y configurar por separado la alineación, la unión de extremos, la lupa y la escala. Con la escala activa, las nuevas medidas cambian el tamaño de las figuras. Se activa por defecto en los planos y es opcional en las fotos. En una foto, la primera medida define la escala y la perspectiva puede afectar a las proporciones.
 - Guarda el croquis en la galería o compártelo como imagen PNG.
 - Para abrir un plano en FreeCAD u otro programa de CAD, elige **Exportar → Compartir DXF (CAD)**. El archivo DXF R12 usa milímetros a escala 1:1 y separa las cotas y las notas en capas distintas.
 - Consulta la capa `UNMEASURED` para ver las líneas sin medir y `MISMATCH` para las que difieren de la medida real en más de 2 mm. Los croquis sobre fotos no se pueden exportar a DXF porque las fotos no tienen una escala fija.
@@ -56,7 +60,7 @@ La altura es aproximada. Según la forma del medidor, el punto de apoyo puede ca
 2. Abre Zamer y concede el permiso de Bluetooth. La aplicación no solicita acceso a la ubicación.
 3. Selecciona el medidor en la lista.
 
-El medidor solo admite una aplicación vinculada a la vez. Si lo vinculas con otra, Zamer mostrará «Vínculo perdido». Toca **Vincular** para volver a conectarlo sin perder el historial.
+El medidor solo admite una aplicación vinculada a la vez. Si lo vinculas con otra, Zamer mostrará «Vuelve a vincular». Toca **Vincular** para volver a conectarlo sin perder el historial.
 
 ## Compilación
 

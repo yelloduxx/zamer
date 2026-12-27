@@ -21,6 +21,42 @@ class SketchTest {
     private val room = Rect(2, Pt(0, 0), Pt(2500, 1500))
 
     @Test
+    fun measuredPlanLineRotatesAroundEitherEndWithoutChangingItsLength() {
+        val measured = line.copy(mm = 2000)
+        val s = Sketch().add(measured)
+        val right = s.dragEnd(1, start = false, to = Pt(300, 400), toScale = true)
+        assertEquals(measured.copy(b = Pt(1200, 1600)), right.shapes.single())
+        assertEquals(s.target, right.target)
+        assertEquals(s, right.undo())
+        val left = s.dragEnd(1, start = true, to = Pt(2000, -150), toScale = true)
+        assertEquals(measured.copy(a = Pt(2000, -2000)), left.shapes.single())
+        assertSame(s, s.dragEnd(1, start = true, to = line.b, toScale = true))
+    }
+
+    @Test
+    fun photoEndpointMovesFreelyAndStillAcceptsAReading() {
+        val measured = line.copy(mm = 3456)
+        val s = Sketch().add(room).add(measured)
+        val moved = s.dragEnd(1, start = true, to = Pt(210, 38), toScale = false)
+        val expected = measured.copy(a = Pt(210, 38))
+        assertEquals(listOf(room, expected), moved.shapes)
+        assertEquals(s, moved.undo())
+        val assigned = moved.put(1592, toScale = false)
+        assertEquals(listOf(room, expected.copy(mm = 1592)), assigned.shapes)
+        assertNull(assigned.target)
+    }
+
+    @Test
+    fun draggingDoesNotSnapBackToTheOriginalSegment() {
+        val s = Sketch().add(line)
+        val point = Pt(1997, 6)
+        assertEquals(line.b, s.snap(1997f, 6f, 20f, 4f, null).at)
+        assertEquals(point, s.snap(1997f, 6f, 20f, 4f, null, line.a, exclude = 1).at)
+        val rotated = s.dragEnd(1, start = false, to = point, toScale = true)
+        assertEquals(line.copy(b = point), rotated.shapes.single())
+    }
+
+    @Test
     fun addedShapeWaitsForItsFirstSide() {
         val s = Sketch().add(line).add(room)
         assertEquals(listOf(line, room), s.shapes)
@@ -247,9 +283,23 @@ class SketchTest {
     }
 
     @Test
+    fun endpointsAndAlignmentAreIndependentEvenOnAGridCorner() {
+        val s = Sketch().add(line)
+        val near = Pt(1996, 3)
+        fun snap(join: Boolean, align: Boolean) = s.snap(1996f, 3f, 12f, 8f, 500, join = join, alignToDrawing = align)
+        assertEquals(Snap(line.b, joined = true), snap(true, false))
+        assertEquals(Snap(line.b, joined = true), snap(true, true))
+        assertEquals(Snap(near), snap(false, true))
+        assertEquals(Snap(near), snap(false, false))
+        assertEquals(Pt(1000, 0), s.snap(1002f, 4f, 12f, 8f, 500, join = false).at)
+        val moving = s.add(Segment(3, Pt(3000, 0), Pt(3000, 1000)))
+        assertEquals(Pt(-997, 1), moving.dropShift(3, -997f, 1f, 12f, joinEnds = false))
+    }
+
+    @Test
     fun drawingSnapsToANearbyCornerBeforeTheNearestDot() {
         val s = Sketch().add(room)
-        assertEquals(Snap(Pt(2500, 1500)), s.snap(2900f, 1700f, reach = 500f, align = 0f, step = GRID_MM))
+        assertEquals(Snap(Pt(2500, 1500), joined = true), s.snap(2900f, 1700f, reach = 500f, align = 0f, step = GRID_MM))
         assertEquals(Snap(Pt(4000, 500)), s.snap(3800f, 600f, reach = 500f, align = 0f, step = GRID_MM))
         assertEquals("dots shown farther apart are snapped to instead", Pt(4000, 1000), s.snap(3800f, 600f, 500f, 0f, step = 1000).at)
         assertEquals("with no grid the finger stays where it is", Pt(3800, 601), s.snap(3800f, 600.6f, 500f, 0f, step = null).at)

@@ -40,7 +40,8 @@ sealed interface LinkState {
 
 sealed interface PairOutcome {
     data object Success : PairOutcome
-    data class Failure(val message: String) : PairOutcome
+    data object PermissionRequired : PairOutcome
+    data object Failure : PairOutcome
 }
 
 enum class SettingWrite {
@@ -81,7 +82,7 @@ class RangefinderRepository(
 
     suspend fun pair(found: FoundDevice): PairOutcome = pairingLock.withLock {
         if (context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            return PairOutcome.Failure("Bluetooth permission is not granted")
+            return PairOutcome.PermissionRequired
         }
         stopLoop()
         try {
@@ -97,7 +98,7 @@ class RangefinderRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            PairOutcome.Failure(e.message ?: "Pairing failed")
+            if (e is SecurityException) PairOutcome.PermissionRequired else PairOutcome.Failure
         } finally {
             if (foreground) startLoop()
         }

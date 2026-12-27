@@ -111,7 +111,7 @@ fun PairingScreen(
                 phase is PairPhase.Pairing -> Busy(stringResource(R.string.pairing_in_progress, phase.device.name))
                 phase is PairPhase.Failed -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(
-                        stringResource(R.string.pairing_failed, phase.message),
+                        stringResource(phase.reason),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.error,
                     )

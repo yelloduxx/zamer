@@ -55,10 +55,23 @@ import dev.bezh.zamer.R
 import dev.bezh.zamer.ble.LinkState
 import dev.bezh.zamer.ble.ReferenceEdge
 import dev.bezh.zamer.ble.SettingWrite
+import dev.bezh.zamer.ble.deviceUnit
 import dev.bezh.zamer.data.Settings
 import dev.bezh.zamer.data.ThemeMode
 import dev.bezh.zamer.domain.UnitSystem
 import kotlinx.coroutines.launch
+
+internal val unitSymbols = listOf(
+    R.string.symbol_m to UnitSystem.METRIC,
+    R.string.symbol_cm to UnitSystem.CENTIMETRES,
+    R.string.symbol_ft to UnitSystem.IMPERIAL,
+)
+
+internal val unitOptions = listOf(
+    R.string.units_metric to UnitSystem.METRIC,
+    R.string.units_cm to UnitSystem.CENTIMETRES,
+    R.string.units_imperial to UnitSystem.IMPERIAL,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -86,14 +99,17 @@ fun SettingsScreen(container: AppContainer, contentPadding: PaddingValues, onRep
 
         SettingsCard(stringResource(R.string.settings_device)) {
             paired?.let { d ->
-                Text(d.name.ifEmpty { "HOTO" }, style = MaterialTheme.typography.titleLarge)
+                Text(d.name.ifEmpty { stringResource(R.string.settings_device) }, style = MaterialTheme.typography.titleLarge)
                 Text(
                     "${d.address} · " + stringResource(
                         when (link) {
                             LinkState.Connected -> R.string.status_connected
                             LinkState.NeedsRepair -> R.string.status_repair
                             LinkState.Connecting -> R.string.status_connecting
-                            else -> R.string.status_searching
+                            LinkState.BluetoothOff -> R.string.status_bt_off
+                            LinkState.NeedsPermission -> R.string.status_permission
+                            LinkState.NotPaired -> R.string.status_not_paired
+                            LinkState.Searching -> R.string.status_searching
                         },
                     ),
                     style = MaterialTheme.typography.bodyMedium,
@@ -121,22 +137,30 @@ fun SettingsScreen(container: AppContainer, contentPadding: PaddingValues, onRep
             )
             Text(stringResource(R.string.settings_units), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             Segmented(
-                options = listOf(R.string.units_metric to UnitSystem.METRIC, R.string.units_imperial to UnitSystem.IMPERIAL),
+                options = unitSymbols,
                 selected = settings.units,
-                onSelect = { u ->
-                    update { it.copy(units = u) }
-                    if (connected) scope.launch { container.repository.setUnits(u) }
+                onSelect = { units ->
+                    update { it.copy(units = units) }
+                    if (connected && settings.units.deviceUnit != units.deviceUnit) {
+                        scope.launch { container.repository.setUnits(units) }
+                    }
                 },
             )
             Text(
-                stringResource(if (connected) R.string.device_settings_hint else R.string.device_settings_offline),
+                stringResource(
+                    when {
+                        settings.units == UnitSystem.CENTIMETRES -> R.string.units_cm_hint
+                        connected -> R.string.device_settings_hint
+                        else -> R.string.device_settings_offline
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
 
-        SettingsCard(stringResource(R.string.settings_precision)) {
+        if (settings.units != UnitSystem.CENTIMETRES) SettingsCard(stringResource(R.string.settings_precision)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                 (1..3).forEach { n ->
                     ToggleButton(

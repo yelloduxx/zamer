@@ -22,8 +22,9 @@
     <string name="slot_next_base">Теперь измерьте по полу</string>
     <string name="slot_next_hypotenuse">Теперь измерьте до цели</string>
     <string name="height_guide">Как измерить высоту</string>
-    <string name="height_floor_step">Выберите отсчёт от задней грани. Измерьте расстояние по полу до стены.</string>
-    <string name="height_top_step">Удерживая задний угол на месте, направьте луч на верхний край стены и сделайте второй замер.</string>
+    <string name="height_floor_step">Выберите отсчёт от задней грани. Направьте дальномер вдоль пола к стене и нажмите кнопку.</string>
+    <string name="height_top_step">Не сдвигая задний угол, нацельтесь на верхний край стены и снова нажмите кнопку.</string>
+    <string name="height_click">Клик</string>
     <string name="height_replay">Повторить</string>
     <string name="height_hide">Больше не показывать</string>
     <string name="height_done">Понятно</string>

@@ -46,7 +46,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -54,6 +53,9 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import dev.bezh.zamer.R
@@ -63,17 +65,24 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-private const val LiftStart = 3.6f
+private const val FirstClick = 1.45f
+private const val LiftStart = 3.95f
+private const val LiftEnd = 5.55f
+private const val SecondClick = 6f
 
 @Composable
 internal fun HeightGuideDialog(hidden: Boolean, onDismiss: (hide: Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val click = rememberTextMeasurer().measure(
+        stringResource(R.string.height_click),
+        MaterialTheme.typography.labelLarge.copy(color = colors.onPrimary),
+    )
     val time = remember { Animatable(0f) }
     var replay by remember { mutableIntStateOf(0) }
     val lifting by remember { derivedStateOf { time.value >= LiftStart } }
     LaunchedEffect(replay) {
         time.snapTo(0f)
-        time.animateTo(8f, tween(8000, easing = LinearEasing))
+        time.animateTo(9f, tween(9000, easing = LinearEasing))
     }
     Dialog(onDismissRequest = { onDismiss(false) }) {
         Surface(
@@ -86,7 +95,7 @@ internal fun HeightGuideDialog(hidden: Boolean, onDismiss: (hide: Boolean) -> Un
                     Text(stringResource(R.string.height_guide), style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(16.dp))
                     Canvas(Modifier.fillMaxWidth().aspectRatio(360f / 220f).clip(RoundedCornerShape(24.dp))) {
-                        scale(size.width / 360f, pivot = Offset.Zero) { scene(time.value, colors) }
+                        scale(size.width / 360f, pivot = Offset.Zero) { scene(time.value, colors, click) }
                     }
                     GuideStep(1, stringResource(R.string.height_floor_step), !lifting)
                     GuideStep(2, stringResource(R.string.height_top_step), lifting)
@@ -133,42 +142,40 @@ private val origin = Offset(146f, 184f)
 private val wall = Offset(299f, 184f)
 private val target = Offset(299f, 37f)
 
-private fun DrawScope.scene(t: Float, c: ColorScheme) {
+private fun DrawScope.scene(t: Float, c: ColorScheme, click: TextLayoutResult) {
     val lower = 1f - t.phase(0f, 1.1f)
-    val tilt = t.phase(LiftStart, 5.5f)
-    val finish = t.phase(5.8f, 6.8f)
+    val tilt = t.phase(LiftStart, LiftEnd)
+    val finish = t.phase(SecondClick + 1.35f, SecondClick + 2.45f)
+    val upper = t >= LiftStart
+    val elapsed = t - if (upper) SecondClick else FirstClick
+    val press = elapsed.phase(-.17f, 0f) - elapsed.phase(.12f, .38f)
     val laser = if (c.surface.luminance() < .3f) Color(0xFFFF8175) else Color(0xFFDC3026)
     val pivot = origin - Offset(7f, 23f) * lower
     val angle = atan2(target.y - origin.y, target.x - origin.x) * tilt
     val direction = Offset(cos(angle), sin(angle))
     val up = Offset(direction.y, -direction.x)
-    val hit = origin + direction * ((wall.x - origin.x) / direction.x)
     drawRect(c.secondaryContainer, size = Size(360f, 220f))
     drawCircle(c.surface.copy(alpha = .42f), 104f, Offset(63f, 98f))
     drawRect(c.surface, Offset(0f, wall.y), Size(360f, 36f))
     drawRoundRect(c.secondary, target, Size(16f, 157f), CornerRadius(5f))
     drawLine(c.secondary, Offset(0f, 186f), Offset(315f, 186f), 4f)
     drawOval(c.onSurface.copy(alpha = .12f), Offset(15f, 182f), Size(158f, 8f))
-    val guide = c.onSecondaryContainer.copy(alpha = .44f)
-    drawLine(guide, origin, target, 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 6f)))
-    drawCircle(guide, 6f, target, style = Stroke(2.5f))
-    if (tilt > 0f) {
-        drawLine(c.primary, origin, wall, 3f)
-        drawCircle(c.primary, 5f, wall)
-    }
-    val beam = t.phase(1.1f, 1.85f)
-    if (beam > 0f) {
+    // The two shots are independent. No beam follows the meter while it tilts.
+    val hit = if (upper) target else wall
+    val beam = elapsed.phase(.08f, .62f)
+    val intensity = if (upper) 1f else 1f - elapsed.phase(1.72f, 2f)
+    if (beam > 0f && intensity > 0f) {
         val dot = origin + (hit - origin) * beam
-        val pulse = if (t < LiftStart) t.phase(1.85f, 2.8f) else t.phase(5.5f, 6.45f)
-        drawLine(laser, origin, dot, 3.3f, StrokeCap.Round)
-        drawCircle(laser, 5f, dot)
-        if (pulse > 0f) drawCircle(laser, 6f + 12f * pulse, dot, 1f - pulse, Stroke(3f))
+        val pulse = elapsed.phase(.62f, 1.42f)
+        drawLine(laser, origin, dot, 3.3f, StrokeCap.Round, alpha = intensity)
+        drawCircle(laser, 5f, dot, intensity)
+        if (pulse > 0f && pulse < 1f) drawCircle(laser, 6f + 12f * pulse, dot, 1f - pulse, Stroke(3f))
     }
     if (finish > 0f) {
         val top = Offset(333f, wall.y + (target.y - wall.y) * finish)
         val bottom = Offset(333f, wall.y)
         drawLine(c.onSecondaryContainer, top, bottom, 3f)
-        val tips = t.phase(6.35f, 6.95f)
+        val tips = finish.phase(.48f, 1f)
         if (tips > 0f) {
             for (x in listOf(-6f, 6f)) {
                 drawLine(c.onSecondaryContainer, top, top + Offset(x, 7f) * tips, 3f, StrokeCap.Round)
@@ -183,13 +190,29 @@ private fun DrawScope.scene(t: Float, c: ColorScheme) {
         drawCircle(Color(0xFFFF963B), 5f, pivot + Offset(8f, -8f), style = Stroke(2.7f))
         drawLine(Color.White, pivot + Offset(31f, -8f), pivot + Offset(37f, -8f), 2f)
     }
-    val wrist = pivot + direction * 19f + up * 16f
+    val button = pivot + direction * 27f + up * 16f
+    val wrist = pivot + direction * 18f + up * (18f - 2f * press)
     person(c, lower, tilt, wrist)
+    drawCircle(laser, 3.5f, button)
+    drawLine(Skin, wrist, button + up * (9f - 7f * press), 6f, StrokeCap.Round)
+    if (elapsed in 0f..1.2f) {
+        val ripple = elapsed.phase(0f, .75f)
+        drawCircle(c.primary, 5f + ripple * 22f, button, 1f - ripple, Stroke(3f))
+        val visibility = elapsed.phase(0f, .16f) - elapsed.phase(.94f, 1.2f)
+        val center = button + if (upper) Offset(13f, -52f) else Offset(26f, -39f)
+        scale(.82f + .18f * visibility, pivot = center) {
+            drawRoundRect(c.primary, center - Offset(35f, 15f), Size(70f, 30f), CornerRadius(15f), alpha = visibility)
+            scale(22f / click.size.height, pivot = center) {
+                drawText(click, topLeft = center - Offset(click.size.width / 2f, click.size.height / 2f), alpha = visibility)
+            }
+        }
+    }
 }
+
+private val Skin = Color(0xFFE99A62)
 
 private fun DrawScope.person(c: ColorScheme, lower: Float, tilt: Float, wrist: Offset) {
     val ink = Color(0xFF292339)
-    val skin = Color(0xFFE99A62)
     val jacket = c.primary
     val trousers = c.onSecondaryContainer
     fun limb(a: Offset, b: Offset, width: Float, color: Color) =
@@ -224,18 +247,18 @@ private fun DrawScope.person(c: ColorScheme, lower: Float, tilt: Float, wrist: O
 
     val shoulder = Offset(93f - lower * 9f - tilt * 6f, 94f - lower * 16f - tilt * 5f)
     val head = shoulder + Offset(13f, -29f)
-    limb(shoulder, knee - Offset(0f, 8f), 14f, skin)
-    limb(shoulder, head, 16f, skin)
+    limb(shoulder, knee - Offset(0f, 8f), 14f, Skin)
+    limb(shoulder, head, 16f, Skin)
     limb(hip - Offset(0f, 7f), shoulder, 41f, jacket)
     rotate(24f - tilt * 39f - lower * 9f, head) {
-        drawCircle(skin, 18f, head)
-        drawCircle(skin, 4f, head + Offset(17f, 1f))
+        drawCircle(Skin, 18f, head)
+        drawCircle(Skin, 4f, head + Offset(17f, 1f))
         drawCircle(ink, 2.2f, head + Offset(10f, -2f))
         drawArc(ink, 25f, 78f, false, head + Offset(6f, 3f), Size(10f, 8f), style = Stroke(1.6f))
         drawCircle(ink, 13f, head - Offset(13f, 5f))
         drawCircle(ink, 11f, head - Offset(6f, 14f))
         drawCircle(ink, 10f, head + Offset(6f, -17f))
-        drawCircle(skin, 5f, head - Offset(5f, 0f))
+        drawCircle(Skin, 5f, head - Offset(5f, 0f))
     }
 
     // Two equal arm segments meet at the lower intersection of the shoulder and wrist circles.
@@ -243,8 +266,8 @@ private fun DrawScope.person(c: ColorScheme, lower: Float, tilt: Float, wrist: O
     val length = reach.getDistance()
     val bend = sqrt((55f * 55f - length * length / 4f).coerceAtLeast(0f))
     val elbow = shoulder + reach * .5f + Offset(-reach.y, reach.x) * (bend / length)
-    limb(elbow, wrist, 13f, skin)
+    limb(elbow, wrist, 13f, Skin)
     limb(shoulder, elbow, 19f, jacket)
     limb(elbow, elbow + (shoulder - elbow) * .12f, 19f, c.onPrimary.copy(alpha = .24f))
-    drawCircle(skin, 8f, wrist)
+    drawCircle(Skin, 8f, wrist)
 }

@@ -19,8 +19,9 @@
     <string name="slot_next_base">Ahora mide por el suelo</string>
     <string name="slot_next_hypotenuse">Ahora mide hasta el objetivo</string>
     <string name="height_guide">Cómo medir la altura</string>
-    <string name="height_floor_step">Elige el borde trasero como referencia. Apoya el medidor en el suelo y mide hasta la base de la pared.</string>
-    <string name="height_top_step">Sin mover la esquina trasera, inclina el medidor hacia arriba y mide hasta el borde superior de la pared.</string>
+    <string name="height_floor_step">Elige el borde trasero como referencia. Apunta a la base de la pared desde el suelo y pulsa el botón.</string>
+    <string name="height_top_step">Sin mover la esquina trasera, apunta al borde superior de la pared y vuelve a pulsar el botón.</string>
+    <string name="height_click">Clic</string>
     <string name="height_replay">Repetir</string>
     <string name="height_hide">No volver a mostrar</string>
     <string name="height_done">Entendido</string>

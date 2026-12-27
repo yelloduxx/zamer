@@ -23,8 +23,9 @@
     <string name="slot_next_base">Now measure along the floor</string>
     <string name="slot_next_hypotenuse">Now measure to the target</string>
     <string name="height_guide">How to measure height</string>
-    <string name="height_floor_step">Set the reference to the back edge. Rest the back corner on the floor and measure along the floor to the wall.</string>
-    <string name="height_top_step">Keep that corner in place. Tilt the meter up and measure to the top of the wall.</string>
+    <string name="height_floor_step">Set the reference to the back edge. Aim along the floor at the wall and press the button.</string>
+    <string name="height_top_step">Keep the back corner in place. Aim at the top of the wall and press again.</string>
+    <string name="height_click">Click</string>
     <string name="height_replay">Replay</string>
     <string name="height_hide">Don\'t show again</string>
     <string name="height_done">Got it</string>

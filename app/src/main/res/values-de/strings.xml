@@ -19,8 +19,9 @@
     <string name="slot_next_base">Miss jetzt am Boden entlang</string>
     <string name="slot_next_hypotenuse">Miss jetzt zum Ziel</string>
     <string name="height_guide">Höhe messen</string>
-    <string name="height_floor_step">Wähle die Hinterkante als Messbezug. Leg das Gerät auf den Boden und miss am Boden entlang bis zur Wand.</string>
-    <string name="height_top_step">Lass die hintere Ecke an derselben Stelle. Neige das Gerät nach oben und miss bis zur Oberkante der Wand.</string>
+    <string name="height_floor_step">Wähle die Hinterkante als Messbezug. Ziele am Boden entlang auf die Wand und drücke die Taste.</string>
+    <string name="height_top_step">Halte die hintere Ecke am selben Punkt. Ziele auf die Oberkante der Wand und drücke erneut.</string>
+    <string name="height_click">Klick</string>
     <string name="height_replay">Wiederholen</string>
     <string name="height_hide">Nicht mehr anzeigen</string>
     <string name="height_done">Verstanden</string>

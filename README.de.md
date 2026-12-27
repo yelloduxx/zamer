@@ -1,0 +1,85 @@
+# Zamer
+
+<table>
+  <tr>
+    <td><a href="README.md">English</a></td>
+    <td><a href="README.ru.md">Русский</a></td>
+    <td><a href="README.es.md">Español</a></td>
+    <td><strong>Deutsch</strong></td>
+    <td><a href="README.zh-CN.md">简体中文</a></td>
+  </tr>
+</table>
+
+Zamer ist eine quelloffene Android-App für Laserentfernungsmesser von HOTO und Xiaomi. Sie empfängt Messwerte per Bluetooth, berechnet Flächen, Volumen und Höhen und hilft beim Zeichnen von Grundrissen. Sie funktioniert offline, ohne Mi Home und ohne Xiaomi-Konto.
+
+## Installation
+
+Lade die `.apk`-Datei unter **Assets** in der [neuesten Version](https://github.com/yelloduxx/zamer/releases/latest) herunter und öffne sie auf dem Smartphone. Installiere Updates über die bisherige offizielle Version, damit deine Messwerte und Skizzen erhalten bleiben.
+
+## Funktionen
+
+- Wechsle mit den Schaltflächen oder durch Wischen nach links oder rechts zwischen Länge, Fläche, Volumen und Höhe.
+- Jeder Messwert wird der nächsten Seite zugewiesen. Tippe auf eine Seite, um sie erneut zu messen.
+- Für die Höhenberechnung misst du vom selben Punkt aus einmal am Boden entlang und einmal schräg zum Ziel.
+- Jeder Modus behält seine Seitenlängen auch nach einem Neustart der App.
+- Fertige Ergebnisse landen im Verlauf. Gib einem Ergebnis einen Namen wie „Küchenboden“, um es später über die Suche wiederzufinden.
+- Das Messprotokoll enthält alle Einzelmessungen. Tippe auf einen der letzten Messwerte, um ihn für eine Seite zu übernehmen.
+- Wähle Meter oder Fuß, eine bis drei Nachkommastellen und ein helles, dunkles oder vom System vorgegebenes Design. Auch die Farben von Material You sind verfügbar.
+
+## Skizzen und Export
+
+- Zeichne einen Grundriss auf dem Punktraster oder ergänze ein Foto um Maße und Notizen. Wenn du eine Skizze versehentlich leerst, kannst du sie mit **Rückgängig** wiederherstellen. Auch frühere Schritte lassen sich weiterhin rückgängig machen.
+- Speichere die Skizze in der Galerie oder teile sie als PNG-Bild.
+- Wähle **Exportieren → Als DXF teilen (CAD)**, um einen Grundriss in FreeCAD oder einem anderen CAD-Programm zu öffnen. Die DXF-R12-Datei verwendet Millimeter im Maßstab 1:1. Maße und Notizen liegen auf getrennten Ebenen.
+- Auf der Ebene `UNMEASURED` findest du Linien ohne Messwert. Auf `MISMATCH` liegen Linien, deren gezeichnete Länge um mehr als 2 mm vom Messwert abweicht. Für Fotoskizzen ist kein DXF-Export möglich, da Fotos keinen festen Maßstab haben.
+
+## Voraussetzungen
+
+- Android 12 oder neuer mit Bluetooth LE.
+- Ein HOTO QWCJY001 oder Xiaomi MJJGCJYD001QW. Andere Modelle dieser Hersteller wurden bisher nicht getestet.
+
+**Xiaomi MJJGCJYD001QW** — stelle die Bezugskante direkt am Messgerät ein. Die Wahl der Einheit in Zamer ändert die Anzeige am Gerät nicht.
+
+## Kopplung
+
+1. Schalte das Messgerät ein.
+2. Öffne Zamer und erlaube den Bluetooth-Zugriff. Die App benötigt keinen Standortzugriff.
+3. Wähle das Messgerät aus der Liste aus.
+
+Das Messgerät kann jeweils nur mit einer App gekoppelt sein. Nach der Kopplung mit einer anderen App zeigt Zamer „Neu koppeln nötig“ an. Tippe auf **Koppeln**, um das Gerät wieder mit Zamer zu verbinden. Der Verlauf bleibt erhalten.
+
+## App erstellen
+
+Du benötigst JDK 17 und das Android SDK (compile SDK 36).
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Projektstruktur
+
+| Pfad | Inhalt |
+|---|---|
+| `app/src/main/java/dev/bezh/zamer/ble/` | Gerätesuche, GATT-Verbindung, Xiaomi-Authentifizierung und AES-CCM |
+| `app/src/main/java/dev/bezh/zamer/domain/` | Messmodi, Berechnungen und Zahlenformatierung |
+| `app/src/main/java/dev/bezh/zamer/data/` | Einstellungen, Kopplung und Verlauf in DataStore |
+| `app/src/main/java/dev/bezh/zamer/ui/` | Compose-Oberfläche mit Material 3 Expressive |
+| [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Bluetooth-Protokoll des Messgeräts |
+
+Die Unit-Tests prüfen die kryptografischen Funktionen anhand von Referenzvektoren und spielen eine aufgezeichnete Anmeldung sowie echte Messungen nach. Das Kopplungstoken aus den Tests ist auf keinem Gerät mehr gültig.
+
+## Danksagung
+
+Vielen Dank an [@aManuel2500](https://github.com/aManuel2500) für die Unterstützung des Xiaomi-Messgeräts, die Möglichkeit, geleerte Skizzen wiederherzustellen, den DXF-Export, die Tests und die Dokumentation.
+
+## Rechtlicher Hinweis
+
+Zamer ist ein unabhängiges Projekt. HOTO und Xiaomi sind weder an der Entwicklung beteiligt noch empfehlen sie die App oder leisten Support dafür. „HOTO“, „Xiaomi“ und „Mi“ sind Marken ihrer jeweiligen Inhaber.
+
+## Lizenz
+
+Zamer steht unter der [Apache-Lizenz 2.0](LICENSE).

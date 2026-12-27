@@ -1,6 +1,14 @@
 # Замер
 
-[English version](README.md)
+<table>
+  <tr>
+    <td><a href="README.md">English</a></td>
+    <td><strong>Русский</strong></td>
+    <td><a href="README.es.md">Español</a></td>
+    <td><a href="README.de.md">Deutsch</a></td>
+    <td><a href="README.zh-CN.md">简体中文</a></td>
+  </tr>
+</table>
 
 «Замер» — приложение с открытым исходным кодом для Android. Оно получает замеры с лазерных дальномеров HOTO и Xiaomi по Bluetooth, вычисляет площадь, объём и высоту и помогает начертить план помещения. Работает без Mi Home, аккаунта Xiaomi и интернета.
 
@@ -52,7 +60,17 @@
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Устройство кода и протокол описаны в [README.md](README.md) и [docs/PROTOCOL.md](docs/PROTOCOL.md).
+## Структура проекта
+
+| Путь | Содержимое |
+|---|---|
+| `app/src/main/java/dev/bezh/zamer/ble/` | Поиск устройств, подключение по GATT, аутентификация Xiaomi и AES-CCM |
+| `app/src/main/java/dev/bezh/zamer/domain/` | Режимы измерения, расчёты и форматирование чисел |
+| `app/src/main/java/dev/bezh/zamer/data/` | Хранение настроек, данных привязки и истории в DataStore |
+| `app/src/main/java/dev/bezh/zamer/ui/` | Экраны на Compose с Material 3 Expressive |
+| [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Протокол связи с дальномером по Bluetooth |
+
+Модульные тесты проверяют криптографические операции по контрольным векторам и воспроизводят записанный сеанс входа и реальные замеры. Токен привязки из тестов больше не действует ни на одном устройстве.
 
 ## Благодарности
 

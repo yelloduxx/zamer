@@ -1,6 +1,14 @@
 # Zamer
 
-[Русская версия](README.ru.md)
+<table>
+  <tr>
+    <td><strong>English</strong></td>
+    <td><a href="README.ru.md">Русский</a></td>
+    <td><a href="README.es.md">Español</a></td>
+    <td><a href="README.de.md">Deutsch</a></td>
+    <td><a href="README.zh-CN.md">简体中文</a></td>
+  </tr>
+</table>
 
 Zamer is an open-source Android app for HOTO and Xiaomi laser rangefinders. It receives measurements over Bluetooth, calculates area, volume and height, and helps you draw floor plans. It works offline without Mi Home or a Xiaomi account.
 
@@ -60,7 +68,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | `app/src/main/java/dev/bezh/zamer/domain/` | Modes, calculations and number formatting |
 | `app/src/main/java/dev/bezh/zamer/data/` | Settings, pairing and history storage (DataStore) |
 | `app/src/main/java/dev/bezh/zamer/ui/` | Compose screens (Material 3 Expressive) |
-| `docs/PROTOCOL.md` | The rangefinder's Bluetooth protocol |
+| [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | The rangefinder's Bluetooth protocol |
 
 The unit tests check the crypto against reference vectors and replay a recorded login and real measurements. The recorded pairing token in the tests is no longer valid on any device.
 

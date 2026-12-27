@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.Button
@@ -118,17 +119,28 @@ fun MeasureScreen(
         )
         val ws = ui.workspace ?: return@Column
         val pager = rememberPagerState(initialPage = ws.mode.ordinal) { MeasureMode.entries.size }
+        var guideOpen by rememberSaveable { mutableStateOf(false) }
         val mode by rememberUpdatedState(ws.mode)
+        val selectMode by rememberUpdatedState<(MeasureMode) -> Unit> { selected ->
+            guideOpen = selected == MeasureMode.HEIGHT && !ui.heightGuideHidden
+            if (selected != mode) vm.setMode(selected)
+        }
         LaunchedEffect(pager) {
             snapshotFlow { pager.settledPage }.collect { page ->
-                MeasureMode.entries[page].let { if (it != mode) vm.setMode(it) }
+                MeasureMode.entries[page].let { if (it != mode) selectMode(it) }
             }
         }
         LaunchedEffect(ws.mode) {
             if (pager.currentPage != ws.mode.ordinal) pager.animateScrollToPage(ws.mode.ordinal)
         }
+        if (guideOpen && ws.mode == MeasureMode.HEIGHT && pager.settledPage == ws.mode.ordinal) {
+            HeightGuideDialog(hidden = ui.heightGuideHidden) { hide ->
+                guideOpen = false
+                if (hide) vm.hideHeightGuide()
+            }
+        }
 
-        ModeSelector(MeasureMode.entries[pager.targetPage], vm::setMode, inset)
+        ModeSelector(MeasureMode.entries[pager.targetPage], selectMode, inset)
         HorizontalPager(
             state = pager,
             contentPadding = PaddingValues(horizontal = ScreenPadding),
@@ -148,6 +160,7 @@ fun MeasureScreen(
                 onSelectSlot = { if (current) vm.selectSlot(it) },
                 onRename = vm::rename,
                 onOpenSketch = onOpenSketch,
+                onHeightGuide = { if (current) guideOpen = true },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -169,6 +182,7 @@ private fun ModePage(
     onSelectSlot: (Int) -> Unit,
     onRename: (Long, String) -> Unit,
     onOpenSketch: () -> Unit,
+    onHeightGuide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val draft = ws.draft(mode)
@@ -189,12 +203,11 @@ private fun ModePage(
             SlotRow(mode, draft, formatter, onSelectSlot)
         }
         if (mode == MeasureMode.HEIGHT) {
-            Text(
-                stringResource(R.string.height_howto),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
+            FilledTonalButton(onClick = onHeightGuide, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                Icon(Icons.Rounded.Info, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                FitText(stringResource(R.string.height_guide), style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }

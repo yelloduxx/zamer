@@ -18,7 +18,12 @@
     <string name="slot_next_height">现在测量高度</string>
     <string name="slot_next_base">现在沿地面测量</string>
     <string name="slot_next_hypotenuse">现在测量到目标</string>
-    <string name="height_howto">将测距仪的后角抵在地面上：先沿地面测量到目标正下方的点，然后保持该角不动，斜向测量到目标。</string>
+    <string name="height_guide">如何测量高度</string>
+    <string name="height_floor_step">将测量基准设为后基准。把测距仪放在地面上，沿地面测量到墙脚的距离。</string>
+    <string name="height_top_step">保持测距仪后下角的位置不变，向上倾斜测距仪，测量到墙顶的距离。</string>
+    <string name="height_replay">重播</string>
+    <string name="height_hide">不再显示</string>
+    <string name="height_done">知道了</string>
     <string name="hero_hint_start">按下测距仪上的测量键</string>
     <string name="result_distance">距离</string>
     <string name="result_area">面积</string>

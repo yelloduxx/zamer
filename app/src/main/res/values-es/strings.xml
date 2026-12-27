@@ -18,7 +18,12 @@
     <string name="slot_next_height">Ahora mide el alto</string>
     <string name="slot_next_base">Ahora mide por el suelo</string>
     <string name="slot_next_hypotenuse">Ahora mide hasta el objetivo</string>
-    <string name="height_howto">Apoya la esquina trasera del medidor en el suelo: primero mide por el suelo hasta el punto que está debajo del objetivo y luego, sin mover esa esquina, mide en diagonal hasta el objetivo.</string>
+    <string name="height_guide">Cómo medir la altura</string>
+    <string name="height_floor_step">Elige el borde trasero como referencia. Apoya el medidor en el suelo y mide hasta la base de la pared.</string>
+    <string name="height_top_step">Sin mover la esquina trasera, inclina el medidor hacia arriba y mide hasta el borde superior de la pared.</string>
+    <string name="height_replay">Repetir</string>
+    <string name="height_hide">No volver a mostrar</string>
+    <string name="height_done">Entendido</string>
     <string name="hero_hint_start">Presiona el botón de medición del medidor láser</string>
     <string name="result_distance">Distancia</string>
     <string name="result_area">Área</string>

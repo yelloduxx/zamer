@@ -18,7 +18,12 @@
     <string name="slot_next_height">Miss jetzt die Höhe</string>
     <string name="slot_next_base">Miss jetzt am Boden entlang</string>
     <string name="slot_next_hypotenuse">Miss jetzt zum Ziel</string>
-    <string name="height_howto">Setz die hintere Ecke des Entfernungsmessers auf den Boden: Miss zuerst am Boden entlang bis zum Punkt unter dem Ziel und dann, ohne die Ecke zu bewegen, schräg nach oben zum Ziel.</string>
+    <string name="height_guide">Höhe messen</string>
+    <string name="height_floor_step">Wähle die Hinterkante als Messbezug. Leg das Gerät auf den Boden und miss am Boden entlang bis zur Wand.</string>
+    <string name="height_top_step">Lass die hintere Ecke an derselben Stelle. Neige das Gerät nach oben und miss bis zur Oberkante der Wand.</string>
+    <string name="height_replay">Wiederholen</string>
+    <string name="height_hide">Nicht mehr anzeigen</string>
+    <string name="height_done">Verstanden</string>
     <string name="hero_hint_start">Drück die Messtaste am Entfernungsmesser</string>
     <string name="result_distance">Entfernung</string>
     <string name="result_area">Fläche</string>

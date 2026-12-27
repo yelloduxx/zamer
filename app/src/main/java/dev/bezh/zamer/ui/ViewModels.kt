@@ -49,6 +49,7 @@ class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.
 
 data class MeasureUiState(
     val workspace: Workspace? = null,
+    val heightGuideHidden: Boolean = false,
     val lastPut: LastPut? = null,
     val link: LinkState = LinkState.Searching,
     val settings: Settings = Settings(),
@@ -62,10 +63,11 @@ data class LastPut(val mm: Int, val id: Long)
 class MeasureViewModel(private val c: AppContainer) : ViewModel() {
     private val lastPut = MutableStateFlow<LastPut?>(null)
 
-    private val stored = combine(c.store.workspace, c.store.history, c.store.readings) { ws, history, log ->
+    private val stored = combine(c.store.workspace, c.store.history, c.store.readings, c.store.heightGuideHidden) { ws, history, log, hidden ->
         val ids = ws.drafts.values.mapNotNullTo(HashSet()) { (it as? Draft.Complete)?.savedId }
         MeasureUiState(
             workspace = ws,
+            heightGuideHidden = hidden,
             recent = log.recentValues(),
             saved = history.filter { it.id in ids }.associateBy { it.id },
         )
@@ -104,6 +106,10 @@ class MeasureViewModel(private val c: AppContainer) : ViewModel() {
     fun setMode(mode: MeasureMode) {
         lastPut.value = null
         edit { it.copy(mode = mode) }
+    }
+
+    fun hideHeightGuide() {
+        viewModelScope.launch { c.store.hideHeightGuide() }
     }
 
     fun selectSlot(index: Int) = edit { it.select(index) }

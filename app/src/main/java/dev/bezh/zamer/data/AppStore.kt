@@ -106,6 +106,12 @@ class AppStore(private val context: Context) {
         )
     }
 
+    val heightGuideHidden = store.data.map { it[HEIGHT_GUIDE_HIDDEN] == true }.distinctUntilChanged()
+
+    suspend fun hideHeightGuide() {
+        store.edit { it[HEIGHT_GUIDE_HIDDEN] = true }
+    }
+
     val history: Flow<List<HistoryEntry>> = store.data.map { decodeHistory(it[HISTORY]) }.distinctUntilChanged()
 
     suspend fun addHistory(entry: HistoryEntry) {
@@ -194,6 +200,7 @@ class AppStore(private val context: Context) {
         val HAPTICS = booleanPreferencesKey("haptics")
         val DYNAMIC = booleanPreferencesKey("dynamic_color")
         val THEME = stringPreferencesKey("theme")
+        val HEIGHT_GUIDE_HIDDEN = booleanPreferencesKey("height_guide_hidden")
         val HISTORY = stringPreferencesKey("history_json")
         val WORKSPACE = stringPreferencesKey("workspace_json")
         val READINGS = stringPreferencesKey("readings_json")
